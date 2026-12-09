@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1d1b"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><title>Get the {{CLUB}} Padel App</title>
+<style>
+:root{--ink:#1d1d1b;--muted:#6f6a60;--line:#e7e0d2;--paper:#f7f4ee;--gold:#b8955a;--gold2:#c2a069;--green:#1f7a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:900px;margin:auto;padding:max(18px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 32px max(16px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header img{height:56px}header b{display:block;font-size:17px;letter-spacing:.06em}header span{font-size:10.5px;letter-spacing:.38em;color:var(--gold);font-weight:800}
+h1{font-size:28px;margin:6px 0 4px;letter-spacing:-.01em}.lead{color:var(--muted);margin:0 0 18px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}.howlink{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:14px;background:#fff;border:1px solid var(--gold2);border-radius:16px;padding:14px 16px;text-decoration:none;color:var(--ink)}.howlink span{color:var(--muted);font-size:14px}
+.c{background:#fff;border:1px solid var(--line);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.c.k{background:var(--ink);color:#fff;border-color:var(--ink)}.c.k p{color:#d8d2c6}
+.c small{font-size:11px;letter-spacing:.14em;font-weight:900;color:var(--green)}.c.k small{color:var(--gold2)}
+.c h2{font-size:19px;margin:0}.c p{margin:0;font-size:14px;color:var(--muted)}
+.q{width:140px;height:140px;align-self:center;background:#fff;border-radius:10px;padding:6px;border:1px solid var(--line)}
+.go{display:block;text-align:center;text-decoration:none;border-radius:12px;padding:12px;font-weight:900;background:var(--green);color:#fff;margin-top:auto}.c.k .go{background:var(--gold2);color:var(--ink)}
+.cp{border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px;font:inherit;font-size:13px;font-weight:800;color:var(--green);cursor:pointer}
+.how{font-size:13px;color:var(--muted)}.how b{color:var(--ink)}
+footer{text-align:center;color:var(--muted);font-size:12.5px;margin-top:18px}
+@media (max-width:760px){.grid{grid-template-columns:1fr}.q{display:none}}
+.startbox{display:flex;gap:18px;align-items:center;justify-content:space-between;background:var(--ink);color:#fff;border-radius:20px;padding:18px 20px}.startbox small{font-size:11px;letter-spacing:.14em;font-weight:900;color:var(--gold2)}.startbox h2{margin:4px 0 6px;font-size:21px}.startbox p{margin:0 0 12px;color:#d8d2c6;font-size:14px}.startbox .go{background:var(--gold2);color:var(--ink);display:inline-block;padding:12px 26px;margin-right:8px}.startbox .cp{margin-top:8px}
+.qbig{width:170px;height:170px;background:#fff;border-radius:12px;padding:8px;flex:none}
+.toch{font-size:18px;margin:20px 0 8px}.toc{margin:0;padding:0;list-style:none;counter-reset:t;display:grid;gap:8px}.toc li{counter-increment:t;display:grid;grid-template-columns:34px 1fr;column-gap:10px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}.toc li::before{content:counter(t);grid-row:span 2;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:900;display:grid;place-items:center}.toc li span{color:var(--muted);font-size:13.5px}
+.note1{color:var(--muted);font-size:13.5px;margin:12px 2px 0}
+@media (max-width:600px){.startbox{gap:12px;padding:16px}.startbox h2{font-size:18px}.qbig{width:112px;height:112px;padding:5px}.startbox .go{padding:11px 18px}}
+.howi{display:block;width:100%;max-width:560px;border:1px solid var(--line);border-radius:14px;background:#fff;margin:0 0 10px}
+</style></head><body><main class="wrap">
+<header><img src="/icon.svg" alt=""><div><b>{{CLUBUP}}</b><span>PADEL · PLAYERS</span></div></header>
+<h1>Get the {{CLUB}} Padel app</h1><p class="lead">One link does it all — about 15 minutes, and you only do it once.</p>
+<div class="startbox"><div><small>START HERE</small><h2>Scan with your phone camera</h2><p>Or tap the button. It plays everything below in order, then gives you your own QR code for the live app.</p><a class="go" href="/player.html">▶ Start</a><button class="cp" data-copy="https://{{SITE}}/player.html">Copy link</button></div><img class="qbig" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Fplayer.html" alt="QR code: start the {{CLUB}} Padel app"></div>
+<h2 class="toch">What’s inside</h2>
+<ol class="toc">
+<li><b>Welcome</b><span>A quick hello from the club · 1 min</span></li>
+<li><b>App tour</b><span>Every screen, with Sophia’s voice · 4 min</span></li>
+<li><b>Club rules</b><span>Read aloud — pay special attention to the Golden Point and scorekeeping · 4 min</span></li>
+<li><b>How it works</b><span>How the admin sets up courts, subs and stats · 4 min</span></li>
+<li><b>Practice round</b><span>Sample matches — enter a score, check results and stats. Nothing counts · 5 min</span></li>
+<li><b>Your live app</b><span>Tap ✓ Done and your QR code and link pop up. Add it to your home screen: <b>iPhone</b> Share ⬆︎ → Add to Home Screen · <b>Android</b> Install. Turn on 🔔 alerts to hear when the line-up is posted.</span></li>
+</ol>
+<h2 class="toch">📲 Saving the app to your phone</h2><img class="howi" src="/install-iphone.png" alt="iPhone: Safari, tap Share, Add to Home Screen, Add"><img class="howi" src="/install-android.png" alt="Android: Chrome, tap ⋮, Install app, Install"><p class="note1">After that the app opens straight to your matches — the welcome, tour, rules and practice don’t play again. You can replay any of them under <b>Rules</b>.</p>
+<footer>Dropouts &amp; changes: text {{ADMIN}} · {{PHONE}}</footer>
+</main>
+<script>
+const $=s=>document.querySelector(s);
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-copy]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.copy)}catch{}b.textContent='✓ Copied';setTimeout(()=>b.textContent='Copy link',1800)});
+</script></body></html>

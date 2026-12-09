@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>👑 King of the Hill · how to fill in the score sheet · {{CLUB}} Padel</title>
+<meta name="theme-color" content="#13573f">
+<style>
+:root{--g:#13573f;--gold:#6b4a12;--line:#c2a069;--cream:#fbf3e3;--ink:#1f3b8a;--red:#a24b2c}
+*{box-sizing:border-box}html,body{margin:0;height:100%;background:#0f2a20;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;color:#1d1d1d}
+#wrap{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+#stage{position:relative;width:720px;height:1000px;background:#e9e4d8;overflow:hidden;transform-origin:center center;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.45)}
+.top{position:absolute;left:0;right:0;top:0;height:92px;background:var(--g);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 28px;z-index:5}
+.top .b{font-size:13px;letter-spacing:3px;font-weight:700;opacity:.85}.top .t{font-size:30px;font-weight:800}
+.prog{position:absolute;left:0;top:92px;height:6px;background:var(--line);z-index:5}
+#view{position:absolute;left:0;right:0;top:98px;height:702px;overflow:hidden}
+#sheet{position:absolute;left:0;top:0;width:1420px;height:880px;background:#fff;transform-origin:0 0;box-shadow:0 6px 30px rgba(0,0,0,.25);border-radius:6px}
+/* ---- the score sheet (same layout as the printed landscape King of the Hill sheet) ---- */
+.shd{position:absolute;left:20px;right:20px;top:14px;height:46px;display:flex;justify-content:space-between;align-items:flex-end;border-bottom:2.5px solid #1d1d1b;padding-bottom:6px}
+.shd .l b{display:block;font-size:15px;letter-spacing:.14em}.shd .l span{display:block;font-size:10px;letter-spacing:.4em;color:#b8955a;font-weight:800}
+.shd h1{margin:0;font-size:22px;text-align:right}.shd small{display:block;font-size:12px;color:#6f6a60;font-weight:600}
+.rbox{position:absolute;left:20px;right:20px;top:70px;height:62px;border:2px solid #c2a069;background:var(--cream);border-radius:10px;padding:7px 14px;font-size:14px;color:#3b2a0b;display:grid;grid-template-columns:1fr 1fr;gap:3px 22px;align-content:center}
+.rbox b{color:var(--gold)}
+.ch{position:absolute;width:320px;height:34px;background:#1f1f1f;color:#fff;border-radius:8px;padding:0 12px;font:800 16px system-ui;letter-spacing:1.5px;display:flex;justify-content:space-between;align-items:center}
+.ch span{background:#c2a069;color:#1f1f1f;border-radius:5px;padding:1px 8px;font-size:12px}.ch.m4{background:#5a3f10}
+.cw{position:absolute;width:320px;font:600 12px system-ui;color:#6f6a60;text-align:center}
+.go{position:absolute;font:800 20px system-ui;color:var(--gold)}
+.kc{position:absolute;width:320px;height:190px;border:2px solid #222;border-radius:9px;background:#fff}
+.kc .hd{position:absolute;left:10px;top:5px;font:900 15px system-ui}
+.kc .tl{position:absolute;left:8px;font:800 9.5px system-ui;color:#6f6a60;letter-spacing:.5px}
+.kc .dv{position:absolute;left:6px;right:6px;top:99px;border-top:1px dashed #cfc8ba}
+.kc .gp{position:absolute;left:10px;bottom:5px;font:600 10.5px system-ui;color:#555}.kc .gp i{display:inline-block;width:11px;height:11px;border:1.3px solid #333;vertical-align:-2px;margin:0 3px 0 8px}
+.row{position:absolute;left:52px;width:212px;height:32px;display:flex;align-items:flex-end;gap:5px;padding-bottom:3px}
+.no{flex:none;font:800 10px system-ui;color:#fff;background:var(--gold);border-radius:4px;padding:1px 5px;margin-bottom:3px}
+.pn{font:600 16px system-ui;padding-bottom:2px}
+.lab{flex:none;width:86px;font:700 9.5px/1.15 system-ui;color:var(--gold);padding-bottom:3px}
+.wl{flex:1;height:26px;border-bottom:1.6px solid #111;position:relative}
+.box{position:absolute;right:8px;width:44px;height:44px;border:2px solid #222;border-radius:7px;display:flex;align-items:center;justify-content:center}
+.hand{font-family:"Segoe Print","Bradley Hand","Comic Sans MS","Chalkboard SE",cursive;color:var(--ink);font-weight:700;white-space:nowrap;opacity:0}
+.wl .hand{position:absolute;left:6px;bottom:-1px;font-size:21px}.box .hand{font-size:28px}
+.kings{position:absolute;left:20px;right:20px;top:818px;height:46px;border:2px solid #c2a069;border-radius:10px;background:var(--cream);display:flex;align-items:center;gap:14px;padding:0 16px;font:15px system-ui;color:var(--gold)}
+.kings .wl{flex:none;width:170px}.kings small{font-size:11px}
+/* overlays in sheet coordinates */
+.hl{position:absolute;border-radius:8px;box-shadow:0 0 0 4px #e8b33a,0 0 26px 8px rgba(232,179,58,.7);opacity:0;pointer-events:none}
+.hl.red{box-shadow:0 0 0 4px #d9826a,0 0 22px 6px rgba(217,130,106,.6)}.hl.grn{box-shadow:0 0 0 4px #2fae6c,0 0 22px 6px rgba(47,174,108,.6)}
+.tag{position:absolute;background:#e8b33a;color:#1f1f1f;font:900 13px system-ui;border-radius:999px;padding:3px 10px;opacity:0}
+.stamp{position:absolute;font:900 22px system-ui;color:var(--g);border:3px solid var(--g);border-radius:8px;padding:2px 10px;background:rgba(255,255,255,.92);opacity:0}
+#arrows{position:absolute;left:0;top:0;width:1420px;height:880px;pointer-events:none;overflow:visible}
+.alab{position:absolute;font:900 17px system-ui;background:#fff;border-radius:999px;padding:4px 12px;box-shadow:0 2px 8px rgba(0,0,0,.2);opacity:0;white-space:nowrap}
+#mag{position:absolute;font-size:40px;opacity:0}
+/* overlays in stage coordinates */
+.note{position:absolute;left:30px;right:30px;bottom:226px;text-align:center;font-size:25px;font-weight:800;background:#fff;border:3px solid var(--g);border-radius:14px;padding:12px;line-height:1.4;opacity:0;z-index:4}
+#crown{position:absolute;left:18px;top:330px;font-size:96px;opacity:0;z-index:4}
+.cap{position:absolute;left:24px;right:24px;bottom:24px;height:168px;background:#fff;border:3px solid var(--line);border-radius:18px;padding:16px 22px;display:flex;flex-direction:column;justify-content:center;z-index:5}
+.cap .k{font-size:15px;letter-spacing:2px;font-weight:800;color:var(--gold);margin-bottom:6px}
+.cap .x{font-size:25px;line-height:1.3;font-weight:600}.cap b{color:var(--g)}
+/* controls + cover */
+#ctl{margin-top:14px;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center}
+#ctl button{font:700 16px system-ui;border:0;border-radius:999px;padding:10px 16px;background:#fff;color:#13573f;cursor:pointer}
+#cover{display:none!important;position:absolute;inset:0;z-index:20;background:rgba(255,253,248,.97);display:flex;align-items:center;justify-content:center;text-align:center}
+#goSnd{display:block;width:440px;height:440px;border-radius:50%;border:12px solid #e8b33a;background:#13573f;color:#fff;font:900 72px/1.05 system-ui;margin:10px auto 22px;cursor:pointer;animation:tpulse 1.8s infinite}
+#goSnd span{display:block;font-size:96px;margin-bottom:8px}
+@keyframes tpulse{0%{box-shadow:0 0 0 0 rgba(232,179,58,.8)}70%{box-shadow:0 0 0 46px rgba(232,179,58,0)}100%{box-shadow:0 0 0 0 rgba(232,179,58,0)}}
+#tapVoice{position:absolute;left:50%;top:360px;transform:translateX(-50%);z-index:8;font:900 48px system-ui;color:#fff;background:#13573f;border:8px solid #e8b33a;border-radius:999px;padding:26px 50px;box-shadow:0 10px 40px rgba(0,0,0,.35);cursor:pointer;white-space:nowrap;animation:tpulse 1.8s infinite}#tapVoice[hidden]{display:none}#who{position:absolute;left:50%;top:540px;transform:translateX(-50%);z-index:8;width:560px;background:#fff;border:4px solid #c2a069;border-radius:20px;padding:14px 18px;text-align:center;box-shadow:0 8px 26px rgba(0,0,0,.25)}#who[hidden]{display:none}#who label{display:block;font:900 26px system-ui;color:#13573f;margin-bottom:8px}#who select{width:100%;font:800 28px system-ui;padding:12px;border:3px solid #13573f;border-radius:14px;background:#fff;color:#1d1d1b}
+.pv{display:inline-block;font:800 22px system-ui;color:#6b4a12;background:#fbf3e3;border:2px dashed #c2a069;border-radius:999px;padding:8px 20px}
+</style></head>
+<body><div id="wrap"><div id="stage">
+<div class="top"><div class="b">{{CLUBUP}} PADEL</div><div class="t">👑 King of the Hill</div></div>
+<div class="prog" id="prog"></div>
+<div id="view"><div id="sheet"></div></div>
+<div class="note" id="team">🤝 Tom’s partner: <span style="color:var(--g)">Dan</span><br>🎾 Opponents: <span style="color:var(--red)">Sam &amp; Mike</span></div>
+<div id="crown">👑</div><button id="tapVoice" type="button">🔊 Tap to start</button><div id="who"><label for="whoSel">Who’s watching?</label><select id="whoSel"><option value="">— pick your name —</option></select></div>
+<div id="cover"><div><div style="font-size:80px">👑</div><div style="font-size:40px;font-weight:900;line-height:1.1;margin:6px 0 10px">How to fill in the<br>score sheet</div><div style="font-size:21px;color:#555;margin-bottom:10px">About 1½ minutes · King of the Hill</div><button id="goSnd" type="button"><span>🔊</span>Tap to<br>start</button><div style="font:700 26px system-ui;color:#13573f;margin:-6px 0 14px">Turn your volume up</div><button id="goMute" type="button" style="font:800 21px system-ui;border:3px solid #13573f;background:#fff;color:#13573f;border-radius:999px;padding:12px 26px;cursor:pointer">Play without sound</button></div></div>
+<div class="cap" id="cap"><div class="k" id="capk"></div><div class="x" id="capx"></div></div>
+</div>
+<div id="ctl"><button id="bPrev">◀</button><button id="bPlay">▶ Play</button><button id="bNext">▶</button><button id="bRe">↺ Start over</button><button id="bSnd">🔇 Sound off</button></div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const cl=x=>Math.max(0,Math.min(1,x)),seg=(p,a,b)=>cl((p-a)/(b-a)),ease=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2,lerp=(a,b,x)=>a+(b-a)*x;
+// ===== build the sheet =====
+const colX=m=>20+(m-1)*350,cardY=c=>214+(c-1)*200;
+const M1={1:[['Sam','Dan'],['Joe','Ken']],2:[['Tom','Mike'],['Paul','Rich']],3:[['Al','Bob'],['Lou','Ed']]};
+const PAIRS={1:['Ct 1 winner','Ct 2 winner'],2:['Ct 1 loser','Ct 3 winner'],3:['Ct 2 loser','Ct 3 loser']};
+const M2N={1:[['Sam','Mike'],['Tom','Dan']],2:[['Joe','Bob'],['Al','Ken']],3:[['Paul','Ed'],['Lou','Rich']]};
+const SC={1:{1:['6','4'],2:['6','3'],3:['6','2']},2:{1:['4','6'],2:['6','5'],3:['3','6']}};
+const rowY=(t,r)=>(t?102:32)+r*32;
+function card(m,c){const [a,b]=PAIRS[c];let h=`<div class="kc" style="left:${colX(m)}px;top:${cardY(c)}px"><div class="hd">COURT ${c}${c===1?' 👑':''}</div><div class="tl" style="top:58px">TEAM 1</div><div class="tl" style="top:128px">TEAM 2</div><div class="dv"></div>`;
+  for(const t of [0,1]){for(const r of [0,1]){const id=`h-m${m}-c${c}-t${t}-r${r}`;
+      if(m===1)h+=`<div class="row" style="top:${rowY(t,r)}px"><span class="no">#${r+1}</span><span class="pn">${M1[c][t][r]}</span></div>`;
+      else{const lab=(t===0?(r===0?a:b):(r===0?b:a))+' #'+(r+1),nm=m===2?M2N[c][t][r]:(m===3&&c===1&&t===0&&r===0?'Tom':'');
+        h+=`<div class="row" style="top:${rowY(t,r)}px"><span class="no">#${r+1}</span><span class="lab">${lab}</span><span class="wl">${nm?`<span class="hand" id="${id}">${nm}</span>`:''}</span></div>`}}
+    const sv=SC[m]&&SC[m][c]?SC[m][c][t]:'';h+=`<div class="box" style="top:${t?112:42}px">${sv?`<span class="hand" id="s-m${m}-c${c}-t${t}">${sv}</span>`:''}</div>`}
+  return h+`<div class="gp">Golden Pt:<i></i>Team 1<i></i>Team 2</div></div>`}
+let S='<div class="shd"><div class="l"><b>{{CLUBUP}}</b><span>PADEL</span></div><h1>👑 King of the Hill · courts &amp; scores<small>Monday · 4 matches · Courts 1, 2, 3</small></h1></div>';
+S+='<div class="rbox" id="rbox"><div>⏱ <b>All 4 matches:</b> 20 minutes, first to 5 games</div><div>⚡ <b>Golden Point</b> for ties or when time is called</div><div>#️⃣ <b>Your number (#1 or #2) stays with you all day</b></div><div>✍ Find your line, write your name, then the games</div></div>';
+for(let m=1;m<=4;m++){S+=`<div class="ch${m===4?' m4':''}" style="left:${colX(m)}px;top:146px">MATCH ${m}<span>20 MIN · TO 5</span></div><div class="cw" style="left:${colX(m)}px;top:186px">${m===1?'Printed for you':'Write your name when Match '+(m-1)+' ends'}</div>`;
+  if(m>1)S+=`<div class="go" style="left:${colX(m)-24}px;top:150px">➜</div>`;for(let c=1;c<=3;c++)S+=card(m,c)}
+S+='<div class="kings" id="kings">👑 <b>KINGS OF THE HILL</b><small>(the winning team on Court 1 in Match 4)</small><span class="wl"></span>&amp;<span class="wl"></span></div>';
+S+='<div class="hl" id="hl"></div><div class="hl red" id="hl2"></div><div class="tag" id="you">YOU</div><div class="stamp" id="won">WON ✓</div><div id="mag">🔎</div>';
+$('sheet').innerHTML=S;
+// ===== helpers =====
+const op=(id,v)=>{$(id).style.opacity=v};
+const write=(id,x)=>{const e=$(id);if(!e)return;e.style.clipPath=`inset(0 ${100-100*cl(x)}% 0 0)`;e.style.opacity=x>0?1:0};
+const box=(id,x,y,w,h)=>{const e=$(id).style;e.left=x+'px';e.top=y+'px';e.width=w+'px';e.height=h+'px'};
+const rowBox=(m,c,t,r)=>[colX(m)+46,cardY(c)+rowY(t,r)-2,224,34];
+const teamBox=(m,c,t)=>[colX(m)+4,cardY(c)+(t?100:30),312,68];
+const VW=720,VH=702;
+function cam(a,b,x){const v=[0,1,2,3].map(i=>lerp(a[i],b[i],x)),s=Math.min(VW/v[2],VH/v[3]);$('sheet').style.transform=`translate(${VW/2-v[0]*s}px,${VH/2-v[1]*s}px) scale(${s})`}
+const W=[710,440,1440,900],C2=[180,512,380,420],M12=[365,510,730,720],M2C1=[530,309,380,280],M2col=[530,515,390,720],M3col=[880,515,390,720],M34=[1050,515,730,720],M4col=[1230,560,390,760];
+// ===== scenes =====
+const S2=[
+ {d:4.8,k:'',x:'Here’s the <b>King of the Hill</b> score sheet. Let’s walk through it together.',f:p=>{cam([710,440,1700,1060],W,ease(seg(p,0,.8)))}},
+ {d:6.5,k:'THE DAY',x:'<b>4 matches</b>, left to right. <b>Every match is 20 minutes, first to 5 games.</b> Golden Point for ties or when time is called.',f:p=>{cam(W,W,1);
+   const steps=[[.08,.26,1],[.26,.42,2],[.42,.58,3],[.58,.78,4]];let on=false;for(const [a,b,m] of steps)if(p>=a&&p<b){box('hl',colX(m)-4,142,328,64);on=true}
+   if(p>=.8){box('hl',16,66,1388,70);on=true}op('hl',on?.65+.35*Math.sin(p*30):0)}},
+ {d:12.77,k:'MATCH 1',x:'Match 1 is printed for you: your <b>court</b>, <b>partner</b>, <b>opponents</b> and your <b>number</b>. Say you’re <b>Tom, #1 on Court 2</b>. Your number stays with you all day.',f:p=>{cam(W,C2,ease(seg(p,.05,.35)));
+   box('hl',...rowBox(1,2,0,0));op('hl',ease(seg(p,.38,.48))*(.65+.35*Math.sin(p*24)));const y=$('you').style;y.left=(colX(1)+150)+'px';y.top=(cardY(2)+36)+'px';op('you',ease(seg(p,.42,.52)))}},
+ {d:5.88,k:'AFTER THE MATCH',x:'When the match ends, <b>write the score</b>. Tom’s team won <b>6–3</b>.',f:p=>{cam(C2,C2,1);op('hl',0);op('you',1);
+   const s=ease(seg(p,.4,.52)),w=$('won').style;w.left=(colX(1)+150)+'px';w.top=(cardY(2)+60)+'px';w.transform=`rotate(-8deg) scale(${lerp(1.6,1,s)})`;op('won',s)}},
+ {d:10.97,k:'STEPS 1 & 2 · MATCH 2',x:'<b>Step 1:</b> In Match 2, find the line for your result: <b>“Ct 2 winner #1”</b> (court 2, winner, number 1).<br><b>Step 2:</b> Write your name on it.',f:p=>{cam(C2,M2C1,ease(seg(p,0,.2)));op('you',1-seg(p,0,.12));op('won',1-seg(p,0,.12));
+   const ys=[0,1,2].map(i=>rowBox(2,1,i>1?1:0,i===1?1:0)[1]).concat([rowBox(2,1,1,0)[1]]),k=seg(p,.2,.55),yy=k<.75?lerp(ys[0],rowBox(2,1,1,1)[1],ease(k/.75)):lerp(rowBox(2,1,1,1)[1],rowBox(2,1,1,0)[1],ease((k-.75)/.25));
+   const g=$('mag').style;g.left=(colX(2)+262)+'px';g.top=(yy-10)+'px';op('mag',p<.2?0:p<.62?1:1-seg(p,.62,.7));
+   box('hl',...rowBox(2,1,1,0));op('hl',ease(seg(p,.5,.58))*(.65+.35*Math.sin(p*24)))}},
+ {d:10.6,k:'STEP 3 · YOUR COURT IS SET',x:'<b>Step 3:</b> Everyone writes in their name. The other names on your court are your <b>partner</b> and your <b>opponents</b>.',f:p=>{cam(M2C1,M2col,ease(seg(p,.28,.42)));op('mag',0);
+   const h=ease(seg(p,.64,.72));if(p<.3){box('hl',...rowBox(2,1,1,0));op('hl',.8)}else{box('hl',...teamBox(2,1,1));op('hl',h)}box('hl2',...teamBox(2,1,0));op('hl2',h);op('team',ease(seg(p,.68,.78)))}},
+ {d:9.51,k:'STEP 4 · KEEP GOING',x:'<b>Step 4:</b> Write the score when Match 2 ends. Do the same for <b>Matches 3 and 4</b>, always using your result from the match before.',f:p=>{op('team',1-seg(p,0,.08));op('hl2',1-seg(p,0,.08));
+   if(p<.4)cam(M2col,M2col,1);else if(p<.78)cam(M2col,M3col,ease(seg(p,.4,.55)));else cam(M3col,M34,ease(seg(p,.78,.95)));
+   if(p<.1)op('hl',1-seg(p,0,.08));else if(p<.5)op('hl',0);else{box('hl',...rowBox(3,1,0,0));op('hl',p<.8?ease(seg(p,.5,.56))*(.65+.35*Math.sin(p*24)):1-seg(p,.8,.86))}}},
+ {d:7.73,k:'THE WINNERS',x:'The winning team on <b>Court 1 in Match 4</b> are the <b>👑 Kings of the Hill</b>.',f:p=>{if(p<.55)cam(M34,M4col,ease(seg(p,0,.22)));else cam(M4col,[400,575,780,330],ease(seg(p,.55,.75)));
+   box('hl',colX(4)-4,cardY(1)-4,328,198);const a=ease(seg(p,.25,.35));box('hl2',16,814,1388,54);$('hl2').className='hl';op('hl',a*(1-seg(p,.55,.65)));op('hl2',ease(seg(p,.65,.75)));
+   const v=ease(seg(p,.3,.55));$('crown').style.transform=`translateY(${lerp(-140,0,v)}px) rotate(${lerp(-25,0,v)}deg)`;op('crown',v*(1-seg(p,.5,.58)))}},
+];
+// handwriting timeline: [scene, from, to, id]   (t0 = Team 1, t1 = Team 2)
+const EV=[[3,.1,.22,'s-m1-c2-t0'],[3,.24,.36,'s-m1-c2-t1'],[3,.58,.64,'s-m1-c1-t0'],[3,.64,.7,'s-m1-c1-t1'],[3,.72,.78,'s-m1-c3-t0'],[3,.78,.84,'s-m1-c3-t1'],
+ [4,.64,.84,'h-m2-c1-t1-r0'],
+ [5,.04,.11,'h-m2-c1-t0-r0'],[5,.11,.18,'h-m2-c1-t0-r1'],[5,.18,.25,'h-m2-c1-t1-r1'],
+ [5,.42,.46,'h-m2-c2-t0-r0'],[5,.46,.5,'h-m2-c2-t0-r1'],[5,.5,.54,'h-m2-c2-t1-r0'],[5,.54,.58,'h-m2-c2-t1-r1'],
+ [5,.42,.46,'h-m2-c3-t0-r0'],[5,.46,.5,'h-m2-c3-t0-r1'],[5,.5,.54,'h-m2-c3-t1-r0'],[5,.54,.58,'h-m2-c3-t1-r1'],
+ [6,.1,.15,'s-m2-c1-t0'],[6,.15,.2,'s-m2-c1-t1'],[6,.2,.25,'s-m2-c2-t0'],[6,.25,.3,'s-m2-c2-t1'],[6,.3,.35,'s-m2-c3-t0'],[6,.35,.4,'s-m2-c3-t1'],
+ [6,.58,.72,'h-m3-c1-t0-r0']];
+const T=S2.reduce((a,s)=>a+s.d,0),starts=[];{let a=0;for(const s of S2){starts.push(a);a+=s.d}}
+let lastIdx=-1;
+function render(t){t=((t%T)+T)%T;let i=S2.length-1;for(let k=0;k<S2.length;k++)if(t<starts[k]+S2[k].d){i=k;break}
+  const s=S2[i],p=(t-starts[i])/s.d;
+  // reset scene-only overlays, then let the scene set what it needs
+  ['hl','hl2','you','won','mag','team','crown'].forEach(id=>op(id,0));$('hl2').className='hl red';
+  
+  for(const [sc,a,b,id] of EV){const g=starts[sc]+a*S2[sc].d,h=starts[sc]+b*S2[sc].d;write(id,seg(t,g,h))}
+  s.f(p);
+  if(i!==lastIdx){$('capk').textContent=s.k;$('capx').innerHTML=s.x;lastIdx=i}
+  $('prog').style.width=(100*t/T)+'%'}
+function fit(){const st=$('stage'),W=innerWidth,H=innerHeight-70;const z=Math.min(W/720,H/1000,1.2);st.style.transform=`scale(${z})`;st.style.margin=`${(1000*z-1000)/2}px ${(720*z-720)/2}px`}
+addEventListener('resize',fit);fit();
+// ===== playback + voice =====
+// v69: Sophia's 8 lines are joined into ONE recording (kh-all.mp3), each line starting with its scene.
+// The Tap to start button starts it once, and the animation follows the recording's clock.
+// (iPhones can block a second recording that isn't started by a tap, which used to stop the walk-through after line 1.)
+let clock=0,last=performance.now(),playing=false,sound=false,audioOK=true;
+const VO=new Audio('kh-all-v72.mp3');   // v72: new name so phones don't play an old saved copyVO.preload='auto';VO.playsInline=true;VO.setAttribute('playsinline','');
+VO.addEventListener('error',()=>{audioOK=false});
+VO.addEventListener('ended',()=>{playing=false;clock=T-.01;render(clock);$('bPlay').textContent='▶ Play'});
+const idxAt=t=>{t=((t%T)+T)%T;for(let k=0;k<S2.length;k++)if(t<starts[k]+S2[k].d)return k;return S2.length-1};
+const useAudio=()=>sound&&audioOK;
+function tick(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+  if(playing){if(useAudio()&&!VO.paused)clock=Math.min(VO.currentTime,T-.01);        // follow Sophia
+    else if(!useAudio()){clock=clock+dt;if(clock>=T-.01){clock=T-.01;playing=false;$('bPlay').textContent='▶ Play'}}
+    render(clock)}
+  requestAnimationFrame(tick)}
+function playAudio(){if(!useAudio())return;try{if(Math.abs(VO.currentTime-clock)>.3)VO.currentTime=clock}catch(e){}const q=VO.play();if(q&&q.catch)q.catch(()=>{audioOK=false})}
+function jump(x){clock=Math.max(0,Math.min(T-.01,x));render(clock);if(useAudio()){try{VO.currentTime=clock}catch(e){}}}
+function start(withSound){sound=withSound;$('cover').style.display='none';playing=true;$('bPlay').textContent='❚❚ Pause';$('bSnd').textContent=sound?'🔊 Sound on':'🔇 Sound off';
+  if(sound){try{if(navigator.audioSession)navigator.audioSession.type='playback'}catch(e){}}   // plays even with the iPhone's silent switch on
+  clock=0;render(0);if(sound){try{VO.currentTime=0}catch(e){}const q=VO.play();if(q&&q.catch)q.catch(()=>{audioOK=false})}}
+render(0);requestAnimationFrame(tick);
+// v73: opens on the first picture of the walk-through, waiting at the very beginning. iPhones only allow sound after a tap,
+// so one tap anywhere (or on the big button) starts it from the beginning WITH Sophia's voice.
+// v74: count who opens the walk-through (shown in {{ADMINFIRST}}'s King of the Hill report). One random id per phone; the name comes
+// from the player app on this phone, or from the "Who's watching?" box.
+function arpDev(){try{let d=localStorage.getItem('arpDev');if(!d){d=Math.random().toString(36).slice(2,12)+Date.now().toString(36);localStorage.setItem('arpDev',d)}return d}catch(e){return ''}}
+function myId(){try{return Number(localStorage.getItem('arpMe'))||0}catch(e){return 0}}
+function track(again){const dev=arpDev();if(!dev)return;try{fetch('/api/track',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({dev,ev:'koth',pid:myId(),again:!!again}),keepalive:true}).catch(()=>{})}catch(e){}}
+track(false);
+fetch('/api/public',{cache:'no-store'}).then(r=>r.json()).then(d=>{const sel=$('whoSel'),me=myId();
+  [...(d.roster||[])].sort((a,b)=>a.name.localeCompare(b.name)).forEach(p=>{const o=document.createElement('option');o.value=p.id;o.textContent=p.name;if(p.id===me)o.selected=true;sel.appendChild(o)})}).catch(()=>{$('who').hidden=true});
+$('whoSel').addEventListener('click',e=>e.stopPropagation());$('who').addEventListener('click',e=>e.stopPropagation());
+$('whoSel').addEventListener('change',e=>{try{localStorage.setItem('arpMe',e.target.value)}catch(x){}track(true)});
+function withVoice(){$('tapVoice').hidden=true;$('who').hidden=true;start(true)}
+$('tapVoice').onclick=e=>{e.stopPropagation();withVoice()};
+$('stage').addEventListener('click',()=>{if(!$('tapVoice').hidden)withVoice()});
+function atStart(){playing=false;try{VO.pause();VO.currentTime=0}catch(e){}clock=0;render(0);sound=true;$('bSnd').textContent='🔊 Sound on';$('bPlay').textContent='▶ Play';$('tapVoice').hidden=false;$('who').hidden=false}
+atStart();
+addEventListener('pageshow',e=>{if(e.persisted)atStart()});   // coming back to the page (or reopening the link) always starts over
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){playing=false;VO.pause();$('bPlay').textContent='▶ Play'}});
+$('bPlay').onclick=()=>{if(playing){playing=false;VO.pause();$('bPlay').textContent='▶ Play'}else{if(clock>=T-.02)jump(0);$('tapVoice').hidden=true;$('who').hidden=true;playing=true;$('bPlay').textContent='❚❚ Pause';playAudio()}};
+$('bSnd').onclick=()=>{sound=!sound;$('bSnd').textContent=sound?'🔊 Sound on':'🔇 Sound off';if(sound){audioOK=true;if(playing)playAudio()}else VO.pause()};
+$('bNext').onclick=()=>jump(starts[Math.min(S2.length-1,idxAt(clock)+1)]+.01);
+$('bPrev').onclick=()=>{const i=idxAt(clock),lt=clock-starts[i];jump(starts[lt>1.5?i:Math.max(0,i-1)]+.01)};
+$('bRe').onclick=()=>{$('tapVoice').hidden=true;$('who').hidden=true;jump(0);playing=true;$('bPlay').textContent='❚❚ Pause';playAudio()};
+document.addEventListener('keydown',e=>{if(e.key===' ')$('bPlay').click();if(e.key==='ArrowRight')$('bNext').click();if(e.key==='ArrowLeft')$('bPrev').click()});
+window.__render=render;window.__starts=starts;window.__T=T;
+</script></body></html>
