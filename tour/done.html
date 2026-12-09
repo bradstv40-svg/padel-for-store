@@ -1,0 +1,21 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1d1b"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><title>You're ready · {{CLUB}} Padel</title>
+<style>
+:root{--ink:#1d1d1b;--muted:#6f6a60;--line:#e7e0d2;--paper:#f7f4ee;--gold:#b8955a;--gold2:#c2a069;--green:#1f7a4d}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:460px;margin:auto;padding:max(18px,env(safe-area-inset-top)) 16px 28px;text-align:center}
+.brand{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:14px}.brand img{height:48px}.brand b{display:block;font-size:15px;letter-spacing:.06em;text-align:left}.brand span{display:block;font-size:10px;letter-spacing:.36em;color:var(--gold);font-weight:800;text-align:left}
+.card{background:var(--ink);color:#fff;border-radius:22px;padding:22px 18px}
+.card small{display:block;font-size:11px;letter-spacing:.2em;font-weight:900;color:var(--gold2)}.card h1{font-size:26px;margin:6px 0 6px}.card p{margin:0 0 14px;color:#d8d2c6;font-size:14.5px}
+.qr{display:block;width:180px;height:180px;margin:4px auto 14px;background:#fff;border-radius:12px;padding:6px}
+.go{display:block;border-radius:14px;padding:14px;font-weight:900;font-size:17px;text-decoration:none;background:var(--gold2);color:var(--ink)}
+.steps{text-align:left;background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-top:14px;font-size:14px}.steps b{display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--green);margin-bottom:6px}.steps ol{margin:0;padding-left:20px}.steps li{margin:4px 0}
+.more{display:flex;gap:8px;margin-top:12px}.more a{flex:1;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px 6px;font-weight:800;font-size:13.5px;color:var(--ink);text-decoration:none}
+.how{display:block;margin-top:12px;background:#fff;border:1px solid var(--gold2);border-radius:14px;padding:12px 14px;text-decoration:none;color:var(--ink);text-align:left}.how b{display:block;font-size:15px}.how span{display:block;font-size:13px;color:var(--muted)}
+</style></head><body><main class="wrap">
+<div class="brand"><img src="/icon.svg" alt=""><div><b>{{CLUBUP}}</b><span>PADEL · PLAYERS</span></div></div>
+<div class="card"><small>YOU’RE READY</small><h1>Nice practicing!</h1><p>When you’re comfortable, open the live app. On a computer? Scan this code with your phone camera.</p>
+<img class="qr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Fplayer.html" alt="QR code for the live player app"><a class="go" href="/player.html" id="live">✓ I’m comfortable — let’s go to the live app</a></div>
+<div class="steps"><b>Then, on your phone</b><ol><li><b style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit">iPhone</b> (Safari): Share ⬆︎ → <b style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit">Add to Home Screen</b>. Android (Chrome): <b style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit">Install</b>.</li><li>Pick your name under <b style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit">Player</b>.</li><li>Need a refresher? The tour is always in the app under <b style="display:inline;font-size:inherit;letter-spacing:0;text-transform:none;color:inherit">Rules → Watch the app tour</b>.</li></ol></div>
+<div class="more"><a href="./">↺ Watch the tour</a><a href="court.html">👆 Practice more</a></div>
+<a class="how" href="/how.html"><b>⚙ How it works</b><span>See how your teams, opponents, subs and stats are worked out · 4 min</span></a>
+</main><script>document.getElementById('live').addEventListener('click',()=>{try{localStorage.setItem('arpOnboard','done');localStorage.setItem('arpRulesSeen','2026-10-20c')}catch(e){}});if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>

@@ -1,0 +1,230 @@
+<!doctype html><html lang="en"><head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice · My Court</title>
+<style>
+:root{--ink:#1d1d1b;--muted:#6f6a60;--line:#e7e0d2;--paper:#f7f4ee;--gold:#b8955a;--gold2:#c2a069;--goldbg:#fbf3e3;--green:#1f7a4d;--greenbg:#eaf6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.testbar{position:fixed;top:0;left:0;right:0;z-index:80;height:46px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#5c4210;color:#fff;font-size:12px;font-weight:800}
+.testbar span{flex:1}.testbar button{border:0;border-radius:8px;padding:7px 9px;font:inherit;font-size:11.5px;font-weight:800;background:#fbf3e3;color:#5c4210;cursor:pointer}
+.wrap{max-width:430px;margin:auto;padding:58px 14px 28px}
+.brand{font-weight:900;letter-spacing:.06em;font-size:15px}.brand span{display:block;font-size:10px;letter-spacing:.36em;color:var(--gold)}
+.tabs{display:flex;gap:6px;margin:10px 0 0}.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 4px;border-radius:12px;font:inherit;font-weight:800;font-size:12.5px;line-height:1.15;cursor:pointer}.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 6px 20px #2a20100f}
+.today{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--greenbg);border:1px solid #bfe3cc;color:var(--green);border-radius:10px;padding:7px 10px;margin:0 0 10px;font-size:13px;font-weight:800}.today span{font-size:15px;font-weight:900}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+select{width:100%;font:inherit;font-size:16px;font-weight:800;padding:11px 30px 11px 12px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1d1d1b 50%),linear-gradient(135deg,#1d1d1b 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.row{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.info b{color:var(--muted);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;align-self:center}
+.banner{border-radius:12px;padding:9px 12px;font-weight:900;text-align:center;margin-bottom:8px;font-size:15px}
+.banner.won{background:#e7f6ee;color:var(--green);border:1px solid #bfe3cc}.banner.lost{background:#f6ecec;color:#9b2c2c;border:1px solid #ecc9c9}.banner.wait{background:#f3efe6;color:var(--muted);border:1px dashed #d8cfbd;font-size:13.5px}
+.pcourt3{position:relative;aspect-ratio:360/470;max-width:420px;margin:0 auto}.courtsvg{position:absolute;inset:0;width:100%;height:100%}
+.cpos{position:absolute;transform:translate(-50%,-50%);width:36%;z-index:2}.slot{display:flex;flex-direction:column;gap:3px}.cpos.far .slot{flex-direction:column-reverse}
+.pc{background:#fff;border-radius:9px;padding:6px 5px;font-weight:800;font-size:12.5px;text-align:center;box-shadow:0 1px 3px #0003}.pc.me{background:var(--ink);color:#fff}.pc i{font-style:normal;color:#c2862a;margin-right:3px}
+.ps{background:#fbf3e3;border:1px dashed #d9b46a;color:#8a5a12;border-radius:7px;padding:2px 4px;font-size:10.5px;font-weight:800;text-align:center}.ps.me{background:var(--ink);color:#fff;border-style:solid}
+.score{position:absolute;transform:translate(-50%,-50%);z-index:3;min-width:46px;text-align:center;font-weight:900;font-size:26px;line-height:1;padding:6px 8px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0005}.score.w{background:#1f9d55;color:#fff}
+.tag{position:absolute;transform:translate(-50%,-50%);z-index:3;font-size:10px;font-weight:900;letter-spacing:.14em;color:#fff;background:#1d1d1bcc;border-radius:6px;padding:2px 8px;white-space:nowrap}.tag.you{background:#b8955a}
+.netlbl{position:absolute;left:50%;transform:translate(-50%,-145%);z-index:3;background:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;border-radius:999px;padding:2px 10px;box-shadow:0 1px 3px #0004;white-space:nowrap}
+.kbig{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--gold2);color:var(--ink);font:inherit;font-size:16px;font-weight:900;padding:14px;cursor:pointer;box-shadow:0 2px 0 #a8833f}
+.kline{margin-top:10px;text-align:center;font-size:13px;font-weight:800;color:#8a5a12;background:var(--goldbg);border-radius:10px;padding:8px}
+.kbar{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center;background:var(--greenbg);color:var(--green)}.kbar button{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:9px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:18px 6px}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+#sheet{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sw{background:var(--paper);width:100%;max-width:560px;max-height:94vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:14px 14px 20px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sh b{font-size:18px}.sh button{border:0;background:#e9e3d6;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.kq{font-size:12px;font-weight:900;color:#5c4210;margin:10px 0 5px}
+.kwin{display:grid;gap:8px}.kwin button{border:2px solid #d9b46a;background:#fff;border-radius:12px;padding:12px 6px;font:inherit;font-size:16px;font-weight:800;min-height:58px;cursor:pointer;color:var(--ink)}.kwin button.on{background:var(--green);border-color:var(--green);color:#fff}.kwin button.on::before{content:'✓ '}
+.kg{display:flex;gap:8px}.kg button{flex:1;border:2px solid #d9b46a;background:#fff;border-radius:12px;padding:10px 0;font:inherit;font-size:24px;font-weight:900;min-height:60px;line-height:1.05;cursor:pointer;color:var(--ink)}.kg button small{display:block;font-size:9.5px;font-weight:800;color:#8a5a12}.kg button.on{background:var(--gold2);border-color:#a8833f}
+.gpq{margin-top:12px;background:#fbf3e3;border:2px solid #c2a069;border-radius:14px;padding:10px}.gpq b{display:block;color:#8a5a12;font-size:14px}.gpq span{display:block;font-size:13px;font-weight:800;color:#5c4210;margin:4px 0 8px}
+.kprev{text-align:center;font-size:15px;margin:10px 0 0;min-height:20px}
+.ksave{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:15px;cursor:pointer}.ksave:disabled{opacity:.45}
+.klink{display:block;margin:10px auto 0;border:0;background:none;color:#8a5a12;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.kcancel{display:block;width:100%;margin-top:8px;border:1px solid var(--gold2);border-radius:11px;background:#fff;color:#5c4210;font:inherit;font-size:14px;font-weight:800;padding:10px;cursor:pointer}
+.tc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tc label{text-transform:none;letter-spacing:0;font-size:12px;color:#5c4210}.tc select{font-size:20px;text-align:center;padding:8px 26px 8px 10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;transition:.25s;background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;z-index:90;max-width:90vw;text-align:center;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+a.tab{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}.tbk{color:#fbf3e3;text-decoration:none;font-weight:900;margin-right:6px}.tdone{border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:900;background:#3fb67a;color:#fff;text-decoration:none}
+#sheet,#cv{z-index:85!important}#cv{padding-top:calc(58px + env(safe-area-inset-top))!important}.sh button,#cvx{width:44px!important;height:44px!important;font-size:20px!important}</style></head><body>
+<div class="testbar"><a class="tbk" href="./">◀ Tour</a><span>PRACTICE</span><button id="tOthers">Other courts finish</button><button id="tReset">Reset</button><a class="tdone" href="done.html">✓ Done</a></div>
+<main class="wrap">
+<div class="brand">{{CLUBUP}}<span>PADEL · PLAYERS</span></div>
+<nav class="tabs"><a class="tab on" href="court.html">My Court</a><a class="tab " href="results.html">Today’s Results</a><a class="tab " href="stats.html">Stats</a><a class="tab " href="rules.html">Rules</a></nav>
+<div class="card"><div class="today"><b>Today · Tue Oct 20</b><span id="nm"></span></div>
+<div class="row"><div><label for="me">Player</label><select id="me"></select></div><div><label for="mt">Match</label><select id="mt"></select></div></div></div>
+<div class="card" id="det"></div>
+<div class="card" id="court"></div>
+<div class="foot">Practice mode — sample scores. Nothing you do here is saved or sent. When you’re comfortable, tap <a href="done.html"><b>✓ Done</b></a> to get the live app.</div>
+</main>
+<div id="sheet" class="hidden"><div class="sw"><div class="sh"><b>★ Enter the score</b><button id="sx" aria-label="Close">✕</button></div><div id="sb"></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const GAMES=6; // games per match, set by admin
+const START=()=>[
+ [{court:1,teams:[['Craig F.', 'Steven L.'], ['Nathan F.', 'John S.']],subs:{},keeper:'Craig F.',score:[2, 4],gp:0},
+  {court:2,teams:[['Lyle W.', 'Gary G.'], ['Gary T.', 'Mark F.']],subs:{},keeper:'Lyle W.',score:[3, 3],gp:2},
+  {court:3,teams:[['{{ADMINFIRST}} S.', 'Alan K.'], ['Art B.', 'Richie F.']],subs:{'Alan K.':'Errol G.'},keeper:'{{ADMINFIRST}} S.',score:[4, 2],gp:0},
+  {court:4,teams:[['Jamie L.', 'Marty J.'], ['Gary P.', 'Alan J.']],subs:{'Gary P.':'Ben D.'},keeper:'Jamie L.',score:[5, 1],gp:0},
+  {court:5,teams:[['Steve C.', 'Randy A.'], ['Jeff C.', 'Bert B.']],subs:{},keeper:'Steve C.',score:[1, 5],gp:0}],
+ [{court:1,teams:[['{{ADMINFIRST}} S.', 'Gary P.'], ['Ben D.', 'Randy A.']],subs:{'Ben D.':'Lyle W.'},keeper:'{{ADMINFIRST}} S.',score:null,gp:0},
+  {court:2,teams:[['Richie F.', 'Gary T.'], ['John S.', 'Steven L.']],subs:{},keeper:'Richie F.',score:null,gp:0},
+  {court:3,teams:[['Mark F.', 'Craig F.'], ['Gary G.', 'Steve C.']],subs:{'Craig F.':'Art B.'},keeper:'Mark F.',score:null,gp:0},
+  {court:4,teams:[['Errol G.', 'Jeff C.'], ['Nathan F.', 'Alan K.']],subs:{},keeper:'Errol G.',score:null,gp:0},
+  {court:5,teams:[['Marty J.', 'Alan J.'], ['Jamie L.', 'Bert B.']],subs:{},keeper:'Marty J.',score:null,gp:0}],
+ [{court:1,teams:[['Randy A.', 'Jeff C.'], ['Mark F.', 'Gary T.']],subs:{},keeper:'Randy A.',score:null,gp:0},
+  {court:2,teams:[['Richie F.', 'Lyle W.'], ['Art B.', 'Gary G.']],subs:{},keeper:'Richie F.',score:null,gp:0},
+  {court:3,teams:[['Gary P.', 'Errol G.'], ['John S.', 'Alan K.']],subs:{'John S.':'Ben D.'},keeper:'Gary P.',score:null,gp:0},
+  {court:4,teams:[['{{ADMINFIRST}} S.', 'Nathan F.'], ['Steve C.', 'Bert B.']],subs:{'Nathan F.':'Steven L.'},keeper:'{{ADMINFIRST}} S.',score:null,gp:0},
+  {court:5,teams:[['Alan J.', 'Craig F.'], ['Marty J.', 'Jamie L.']],subs:{},keeper:'Alan J.',score:null,gp:0}]];
+let M=START();
+const N=M.length,names=[...new Set(M.flat().flatMap(m=>[...m.teams.flat(),...Object.values(m.subs)]))].sort();
+$('#nm').textContent=N+' matches today';
+$('#me').innerHTML='<option value="">— choose your name —</option>'+names.map(n=>`<option>${n}</option>`).join('');
+$('#mt').innerHTML=M.map((_,i)=>`<option value="${i}">Match ${i+1} of ${N}</option>`).join('');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2600)}
+const inM=(m,n)=>m.teams.flat().includes(n)||Object.values(m.subs).includes(n);
+const winOf=m=>!m.score?0:m.score[0]>m.score[1]?1:m.score[1]>m.score[0]?2:m.gp;
+// next match for a player = first unscored match they are in
+function nextIdx(n){const i=M.findIndex(ms=>ms.some(m=>inM(m,n)&&!m.score));return i<0?Math.max(0,M.map(ms=>ms.some(m=>inM(m,n))).lastIndexOf(true)):i}
+function courtPt(u,v){const yT=70,yB=410,y=yT+(yB-yT)*v,l=58+(14-58)*v,r=302+(346-302)*v;return [l+(r-l)*u,y]}
+function courtSvg(win){const P=courtPt,pt=(u,v)=>P(u,v).join(','),poly=a=>a.map(q=>pt(q[0],q[1])).join(' ');
+ const line=(u1,v1,u2,v2,w)=>{const [x1,y1]=P(u1,v1),[x2,y2]=P(u2,v2);return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#fff" stroke-width="${w||2.2}" stroke-linecap="round"/>`};
+ const [fl,ft]=P(0,0),[fr]=P(1,0),[nl,nb]=P(0,1),[nr]=P(1,1);
+ const backWall=`<polygon points="${fl},${ft} ${fr},${ft} ${fr+6},${ft-46} ${fl-6},${ft-46}" fill="#cfe3f2" fill-opacity=".55" stroke="#2b2b2b" stroke-width="2"/>`+[.2,.4,.6,.8].map(u=>{const [x]=P(u,0);return `<line x1="${x}" y1="${ft}" x2="${x+(u-.5)*12}" y2="${ft-46}" stroke="#2b2b2b" stroke-width="1.6"/>`}).join('');
+ const frontWall=`<polygon points="${nl},${nb} ${nr},${nb} ${nr+4},${nb+26} ${nl-4},${nb+26}" fill="#cfe3f2" fill-opacity=".45" stroke="#2b2b2b" stroke-width="2"/>`+[.25,.5,.75].map(u=>{const [x]=P(u,1);return `<line x1="${x}" y1="${nb}" x2="${x+(u-.5)*8}" y2="${nb+26}" stroke="#2b2b2b" stroke-width="1.6"/>`}).join('');
+ const side=(u,dx)=>{const p=[[u,.08],[u,.92]].map(q=>P(q[0],q[1]));return `<polygon points="${p[0][0]},${p[0][1]} ${p[1][0]},${p[1][1]} ${p[1][0]+dx},${p[1][1]-18} ${p[0][0]+dx},${p[0][1]-18}" fill="url(#mesh)" stroke="#2b2b2b" stroke-width="1.6"/>`};
+ const tint=win?`<polygon points="${win===1?poly([[0,0],[1,0],[1,.5],[0,.5]]):poly([[0,.5],[1,.5],[1,1],[0,1]])}" fill="#27a35f" fill-opacity=".85"/>`:'';
+ const [a0,ay]=P(0,.5),[a1]=P(1,.5);
+ return `<svg class="courtsvg" viewBox="0 0 360 470"><defs><pattern id="mesh" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="#2b2b2b" stroke-width=".7"/></pattern><pattern id="netp" width="5" height="5" patternUnits="userSpaceOnUse"><path d="M0 0H5M0 0V5" stroke="#111" stroke-width=".8"/></pattern></defs>
+ ${backWall}<polygon points="${poly([[0,0],[1,0],[1,1],[0,1]])}" fill="#2357b8" stroke="#1b1b1b" stroke-width="2.5"/>${tint}
+ ${line(0,.15,1,.15)}${line(0,.85,1,.85)}${line(.5,.15,.5,.85)}${line(0,0,1,0,2.5)}${line(0,1,1,1,2.5)}${side(0,-10)}${side(1,10)}
+ <polygon points="${a0-6},${ay} ${a1+6},${ay} ${a1+6},${ay-16} ${a0-6},${ay-16}" fill="url(#netp)" stroke="#111" stroke-width="1.2"/><line x1="${a0-6}" y1="${ay-16}" x2="${a1+6}" y2="${ay-16}" stroke="#f4f4f4" stroke-width="3"/>${frontWall}</svg>`}
+const at=(u,v)=>{const [x,y]=courtPt(u,v);return `left:${x/3.6}%;top:${y/4.7}%`};
+function render(){
+ const n=$('#me').value,det=$('#det'),ct=$('#court');try{localStorage.setItem('t2me',n)}catch{}
+ if(!n){det.innerHTML='<div class="empty"><b>Who are you?</b>Choose your name above to see your court.</div>';ct.classList.add('hidden');return}
+ const k=+$('#mt').value,m=M[k].find(c=>inM(c,n));
+ if(!m){det.innerHTML=`<div class="empty"><b>Resting this match</b>${n} is not playing in Match ${k+1}.</div>`;ct.classList.add('hidden');return}
+ ct.classList.remove('hidden');
+ const forId=Object.keys(m.subs).find(p=>m.subs[p]===n),base=forId||n;
+ const myT=m.teams[0].includes(base)?0:1,mine=m.teams[myT],opp=m.teams[1-myT],partner=mine.find(p=>p!==base),mySub=m.subs[n];
+ const w=winOf(m),sc=m.score?[m.score[myT],m.score[1-myT]]:null,won=sc?w===myT+1:null,isK=m.keeper===n;
+ det.innerHTML=`<div class="info"><b>Court</b><span><strong>Court ${m.court}</strong></span><b>Partner</b><span>${partner}</span><b>${forId?'Role':'Your sub'}</b><span>${forId?`You are subbing for <strong>${forId}</strong>`:(mySub||'—')}</span><b>Opponents</b><span>${opp.join(' & ')}</span><b>Scorekeeper</b><span>★ ${m.keeper}${isK?' (you)':''}</span></div>`;
+ const chip=p=>`<div class="slot"><div class="pc ${p===n?'me':''}">${m.keeper===p?'<i>★</i>':''}${p}</div>${m.subs[p]?`<div class="ps ${m.subs[p]===n?'me':''}">${m.keeper===m.subs[p]?'★ ':''}↳ sub: ${m.subs[p]}</div>`:''}</div>`;
+ const pos=(t,near)=>t.map((p,i)=>`<div class="cpos ${near?'near':'far'}" style="${at(i?.75:.25,near?.7:.28)}">${chip(p)}</div>`).join('');
+ const gpTxt=m.gp?' · ★ Golden Point':'';
+ const banner=sc?`<div class="banner ${won?'won':'lost'}">${won?'WON':'LOST'} ${sc[0]} – ${sc[1]}${gpTxt}</div>`:`<div class="banner wait">Not played yet — score shows on your side once saved</div>`;
+ const scores=sc?`<div class="score ${!won?'w':''}" style="${at(.5,.05)}">${sc[1]}</div><div class="score ${won?'w':''}" style="${at(.5,.95)}">${sc[0]}</div>`:'';
+ let keep='';
+ if(isK&&!m.score){const prev=M.slice(0,k).findIndex(ms=>ms.some(c=>c.keeper===n&&!c.score));
+   keep=prev>=0?`<div class="kline">Score entry opens after Match ${prev+1} is saved</div>`:`<button class="kbig" data-enter="${k}:${m.court}">★ Enter the score for Match ${k+1}</button>`}
+ else if(isK&&m.score)keep=`<div class="kbar">✓ Score saved<button data-enter="${k}:${m.court}" data-edit="1">Edit</button></div>`;
+ else if(!m.score)keep=`<div class="kline">★ ${m.keeper} enters this court’s score</div>`;
+ ct.innerHTML=`${banner}<div class="pcourt3">${courtSvg(sc?(won?2:1):0)}${pos(opp,0)}${pos(mine,1)}<span class="tag" style="${at(.5,-.17)}">OPPONENTS</span><span class="tag you" style="${at(.5,1.17)}">YOUR SIDE</span>${scores}<span class="netlbl" style="top:${courtPt(.5,.5)[1]/4.7}%">MATCH ${k+1} OF ${N} · COURT ${m.court}</span></div>${keep}`;
+}
+// ---- score sheet (same two taps as the real app) ----
+let S=null;
+function openSheet(k,c){const m=M[k].find(x=>x.court===c);S={k,m,win:0,g:0,timed:false,t1:0,t2:0};if(m.score){S.win=winOf(m);const a=m.score[S.win-1],b=m.score[2-S.win];if(a+b===GAMES||a===b)S.g=a;else{S.timed=true;S.t1=m.score[0];S.t2=m.score[1]}}drawSheet();$('#sheet').classList.remove('hidden')}
+function result(){const m=S.m;if(!S.win)return null;
+ if(S.timed){const s=[S.t1,S.t2],w=S.win-1;if(s[w]<s[1-w])return null;return {score:s,gp:S.win}}
+ if(!S.g)return null;const lose=S.g===GAMES/2?S.g:GAMES-S.g,s=[0,0];s[S.win-1]=S.g;s[2-S.win]=lose;return {score:s,gp:S.g===GAMES/2?S.win:0}}
+function drawSheet(){const m=S.m,t=i=>m.teams[i].map(p=>m.subs[p]?`${p} / ${m.subs[p]}`:p).join(' & '),r=result();
+ const opts=a=>[...Array(GAMES).keys()].map(v=>`<option ${v===a?'selected':''}>${v}</option>`).join('');
+ $('#sb').innerHTML=`<div class="kq" style="margin-top:0">★ Match ${S.k+1} · Court ${m.court}</div>
+ <div class="kq">1 · Who won the court?</div><div class="kwin">${[0,1].map(i=>`<button data-w="${i+1}" class="${S.win===i+1?'on':''}">${t(i)}</button>`).join('')}</div>
+ ${S.timed?`<div class="kq">2 · Time called — games as they stood</div><div class="tc">${[0,1].map(i=>`<label>${m.teams[i].join(' & ')}<select data-t="${i}">${opts(i?S.t2:S.t1)}</select></label>`).join('')}</div>`
+ :`<div class="kq">2 · Games the winners won</div><div class="kg">${[GAMES/2,GAMES/2+1,GAMES/2+2,GAMES].map(v=>`<button data-g="${v}" class="${S.g===v?'on':''}">${v}${v===GAMES/2?'<small>level = tie · GP</small>':''}</button>`).join('')}</div>`}
+ ${(S.timed||S.g===GAMES/2)?`<div class="gpq"><b>★ ${S.timed?'Time called — the match closes with a Golden Point':'Tied '+GAMES/2+'–'+GAMES/2+' — decided by a Golden Point'}</b><span>Who won the Golden Point?</span><div class="kwin">${[0,1].map(i=>`<button data-w="${i+1}" class="${S.win===i+1?'on':''}">${t(i)}</button>`).join('')}</div></div>`:''}
+ <div class="kprev">${r?`Score: <b>${r.score[S.win-1]} – ${r.score[2-S.win]}</b> to ${m.teams[S.win-1].join(' & ')}${r.gp?' · ★ Golden Point':''}`:S.timed&&S.win?'<span style="color:#a24b2c">Winners can’t have fewer games</span>':''}</div>
+ <button class="ksave" ${r?'':'disabled'}>Save score</button><button class="klink" data-timed>${S.timed?'Back to normal scoring':'⏱ Time called early?'}</button><button class="kcancel" data-cancel>Cancel</button>`}
+$('#sb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.w){S.win=+b.dataset.w}else if(b.dataset.g){S.g=+b.dataset.g}else if('timed' in b.dataset){S.timed=!S.timed}else if('cancel' in b.dataset){return closeSheet()}
+ else if(b.classList.contains('ksave')){const r=result();S.m.score=r.score;S.m.gp=r.gp;closeSheet();toast('✓ Score saved — everyone sees it now');
+   const done=M[S.k].every(c=>c.score);if(done&&S.k===N-1&&M.every(ms=>ms.every(c=>c.score)))setTimeout(()=>toast('Last court in — the day is saved to the stats'),2700);render();return}
+ drawSheet()});
+$('#sb').addEventListener('change',e=>{const s=e.target.closest('[data-t]');if(s){S[s.dataset.t==='0'?'t1':'t2']=+s.value;drawSheet()}});
+function closeSheet(){$('#sheet').classList.add('hidden')}
+$('#sx').onclick=closeSheet;
+document.addEventListener('click',e=>{const b=e.target.closest('[data-enter]');if(b){const [k,c]=b.dataset.enter.split(':').map(Number);openSheet(k,c)}
+ if(e.target.closest('[data-soon]'))toast('That tab is tested on a later page')});
+$('#me').onchange=()=>{const n=$('#me').value;if(n)$('#mt').value=nextIdx(n);render()};
+$('#mt').onchange=render;
+$('#tReset').onclick=()=>{M=START();render();toast('Reset — Match 1 played, Matches 2 and 3 not played')};
+$('#tOthers').onclick=()=>{const n=$('#me').value;let c=0;M.forEach(ms=>ms.forEach(m=>{if(!m.score&&m.keeper!==n){const v=[4,5,2,6][c++%4];m.score=[v,GAMES-v];m.gp=0}}));render();toast('Other scorekeepers saved their courts')};
+try{const s=localStorage.getItem('t2me');if(s&&names.includes(s)){$('#me').value=s;$('#mt').value=nextIdx(s)}}catch{}
+render();
+</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script><div id="livePop" class="lp" hidden role="dialog" aria-modal="true" aria-labelledby="lpH"><div class="lpc"><small>PRACTICE DONE</small><h2 id="lpH">Here’s your live app</h2><p>Open this link on your phone. On a computer? Scan the code with your phone’s camera.</p><img class="lpqr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Fplayer.html" alt="QR code for the live player app"><div class="lpurl"><span id="lpUrl"></span><button type="button" id="lpCopy">Copy link</button></div><a class="lpgo" id="lpGo" href="/player.html">✓ Open the live app</a><ol class="lpsteps"><li>iPhone (Safari): Share ⬆︎ → <b>Add to Home Screen</b>. Android (Chrome): <b>Install</b>.</li><li>Pick your name under <b>Player</b>.</li></ol><button type="button" class="lpmore" id="lpMore">👆 Keep practicing</button></div></div>
+<style>.lp{position:fixed;inset:0;z-index:999;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}.lp[hidden]{display:none}.lpc{width:100%;max-width:400px;background:#1d1d1b;color:#fff;border-radius:22px;padding:22px 18px;text-align:center;font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 20px 60px #000a;animation:lpin .35s ease-out}@keyframes lpin{from{transform:translateY(24px) scale(.96);opacity:0}}.lpc small{display:block;font-size:11px;letter-spacing:.2em;font-weight:900;color:#c2a069}.lpc h2{font-size:24px;margin:6px 0}.lpc p{margin:0 0 12px;color:#d8d2c6;font-size:14px}.lpqr{display:block;width:170px;height:170px;margin:0 auto 12px;background:#fff;border-radius:12px;padding:6px}.lpurl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}.lpurl span{font-weight:800;color:#e2c38c;word-break:break-all}.lpurl button,.lpmore{border:1px solid #fff5;background:none;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.lpgo{display:block;border-radius:14px;padding:14px;font-weight:900;font-size:17px;text-decoration:none;background:#c2a069;color:#1d1d1b}.lpsteps{text-align:left;margin:12px 0;padding-left:20px;font-size:13.5px;color:#d8d2c6}.lpsteps b{color:#fff}.lpmore{margin-top:2px}</style>
+<script>(function(){const P=document.getElementById('livePop'),url=location.origin+'/player.html';document.getElementById('lpUrl').textContent=url.replace(/^https?:\/\//,'');
+function show(){P.hidden=false}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="done.html"]');if(a){e.preventDefault();show()}});
+document.getElementById('lpMore').onclick=()=>{P.hidden=true};
+document.getElementById('lpGo').onclick=()=>{try{localStorage.setItem('arpOnboard','done');localStorage.setItem('arpRulesSeen','2026-10-20c')}catch(e){}};
+document.getElementById('lpCopy').onclick=async()=>{const b=document.getElementById('lpCopy');try{await navigator.clipboard.writeText(url);b.textContent='✓ Copied'}catch(e){b.textContent=url}};
+if(/[?&]done=1/.test(location.search))show()})();</script>
+<div id="gd" class="gd" hidden><div class="gdtop"><span id="gdN"></span><button type="button" id="gdX" aria-label="Turn off the guide">Skip guide ✕</button></div><p id="gdT"></p><button type="button" id="gdNext" class="gdnext" hidden>Next ›</button></div><div id="gdRing" class="gdring" hidden></div><div id="gdArrow" class="gdarrow" hidden>👇</div>
+<style>.gd{pointer-events:none;position:fixed;z-index:900;left:12px;right:12px;max-width:380px;margin:0 auto;background:#1f7a4d;color:#fff;border-radius:16px;padding:10px 14px 12px;box-shadow:0 12px 34px #0006;font:14.5px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:top .25s,bottom .25s}.gd[hidden],.gdring[hidden],.gdarrow[hidden]{display:none}.gdtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#cdeedb}.gd button{pointer-events:auto}.gdtop button{border:0;background:none;color:#cdeedb;font:inherit;font-size:11px;letter-spacing:.04em;text-transform:none;cursor:pointer;text-decoration:underline}.gd p{margin:4px 0 0;font-size:15.5px;font-weight:700}.gd p b{color:#ffe7a8}.gdnext{margin-top:8px;border:0;border-radius:999px;background:#fff;color:#1f7a4d;font:inherit;font-weight:900;padding:7px 16px;cursor:pointer}
+.gdring{position:fixed;z-index:899;pointer-events:none;border:3px solid #f5c542;border-radius:12px;box-shadow:0 0 0 4px #f5c54255;animation:gdp 1.2s ease-in-out infinite}@keyframes gdp{50%{box-shadow:0 0 0 10px #f5c54200}}
+.gdarrow{position:fixed;z-index:902;pointer-events:none;font-size:42px;line-height:1;filter:drop-shadow(0 3px 4px #0007);animation:gdb .8s ease-in-out infinite alternate}.gdarrow.up{animation-name:gdbu}@keyframes gdb{0%{transform:translateY(0);opacity:1}50%{opacity:.35}100%{transform:translateY(9px);opacity:1}}@keyframes gdbu{0%{transform:translateY(0);opacity:1}50%{opacity:.35}100%{transform:translateY(-9px);opacity:1}}</style>
+<script>(function(){
+const PAGE=((location.pathname.match(/(court|results|stats|rules)\.html/)||[])[1])||(((document.querySelector('a.tab.on')||{}).outerHTML||'').match(/(court|results|stats|rules)\.html/)||[])[1]||'court';
+const NAMES={court:'My Court',results:'Today’s Results',stats:'Stats',rules:'Rules'};
+const $q=s=>{const l=[...document.querySelectorAll(s)].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed');return l[0]||null};
+const S=[
+ {p:'court',c:[{s:'#me',t:'<b>Start here.</b> Choose your name. Tip: pick <b>Richie F.</b> — he keeps score, so you can try entering one.'}],ev:'change',on:'#me'},
+ {p:'court',c:[{s:'.kbig',t:'You’re the scorekeeper. Tap <b>★ Enter the score</b>.'},{s:'#me',t:'This player isn’t keeping score right now. Choose <b>Richie F.</b> to try entering a score.'}],on:'.kbig'},
+ {p:'court',c:[{s:'#sheet:not(.hidden) .ksave:not([disabled])',t:'Tap <b>Save score</b>.'},{s:'#sheet:not(.hidden) .kwin:not(:has(.on))',t:'1 · Tap the team that <b>won the court</b>.'},{s:'#sheet:not(.hidden) .kg',t:'2 · Tap how many <b>games the winners won</b>.'},{s:'#sheet:not(.hidden) .tc',t:'2 · Set the games as they stood when time was called.'},{s:'.kbig,.kbar button',t:'Tap <b>★ Enter the score</b>.'}],on:'.ksave'},
+ {p:'court',c:[{s:'a.tab[href="results.html"],a.tab[onclick*="results.html"]',t:'✓ Saved! Your score now shows on your court. Next, tap <b>Today’s Results</b>.'}],on:'a.tab[href="results.html"],a.tab[onclick*="results.html"]'},
+ {p:'results',c:[{s:'#tOne',t:'Tap <b>Next court saved</b> to watch another court’s score come in.'}],on:'#tOne'},
+ {p:'results',c:[{s:'[data-c]',t:'Tap any <b>court</b> to see it close up.'}],on:'[data-c]'},
+ {p:'results',c:[{s:'#cv:not(.hidden) #cvx',t:'Tap <b>✕</b> to close it.'}],on:'#cvx',skipIfMissing:1},
+ {p:'results',c:[{s:'.seg [data-v="mine"]',t:'Tap <b>My matches</b> to see only yours.'}],on:'.seg [data-v="mine"]'},
+ {p:'results',c:[{s:'#tAll',t:'Tap <b>All finish</b> — every court comes in.'}],on:'#tAll'},
+ {p:'results',c:[{s:'a.tab[href="stats.html"],a.tab[onclick*="stats.html"]',t:'Next, tap <b>Stats</b>.'}],on:'a.tab[href="stats.html"],a.tab[onclick*="stats.html"]'},
+ {p:'stats',c:[{s:'#mycard .my',t:'This is <b>your card</b>: your rank, wins and score. Tap it.'}],on:'#mycard .my'},
+ {p:'stats',c:[{s:'#cv:not(.hidden) #cvx',t:'Your season record. Tap <b>✕</b> to close.'}],on:'#cvx',skipIfMissing:1},
+ {p:'stats',c:[{s:'.seg [data-v="players"]',t:'Tap <b>Players</b> to see everyone’s standing.'}],on:'.seg [data-v="players"]'},
+ {p:'stats',c:[{s:'[data-sort="pct"]',t:'Tap a <b>column heading</b> (like Win %) to sort.'},{s:'[data-sort]',t:'Tap a <b>column heading</b> to sort.'}],on:'[data-sort]'},
+ {p:'stats',c:[{s:'tr[data-p]',t:'Tap a <b>player</b> to see their record.'}],on:'tr[data-p]'},
+ {p:'stats',c:[{s:'#cv:not(.hidden) #cvx',t:'Tap <b>✕</b> to close.'}],on:'#cvx',skipIfMissing:1},
+ {p:'stats',c:[{s:'.seg [data-v="today"]',t:'Tap <b>Teams today</b> — how each pair did today.'}],on:'.seg [data-v="today"]'},
+ {p:'stats',c:[{s:'.seg [data-v="teams"]',t:'Tap <b>Teams all-time</b> — every pair, all season.'}],on:'.seg [data-v="teams"]'},
+ {p:'stats',c:[{s:'#tDay',t:'Tap <b>Save another day</b> — watch the season stats grow.'}],on:'#tDay'},
+ {p:'*',c:[{s:'.tdone',t:'That’s it — nice work! Tap <b>✓ Done</b> to get your QR code and link to the live app.'}],on:'.tdone'}
+];
+if(/[?&]flow=1/.test(location.search)||document.body.classList.contains('flow'))return;let i=0;try{const v=localStorage.getItem('arpGuide');if(v==='off')i=-1;else if(v)i=Math.min(+v||0,S.length-1)}catch(e){}
+if(/[?&]guide=1/.test(location.search))i=0;
+if(i===0&&PAGE==='court'){setTimeout(()=>{const m=document.getElementById('me');if(m&&m.value){m.value='';try{localStorage.removeItem('t2me')}catch(e){}m.dispatchEvent(new Event('change'))}},0)}
+let scrolled='';const box=document.getElementById('gd'),ring=document.getElementById('gdRing'),arr=document.getElementById('gdArrow');
+function save(){try{localStorage.setItem('arpGuide',i<0?'off':String(i))}catch(e){}}
+function cur(){if(i<0||i>=S.length)return null;const st=S[i];
+ if(st.p!=='*'&&st.p!==PAGE){const tab=$q(`a.tab[href="${st.p}.html"],a.tab[onclick*="${st.p}.html"]`);return {el:tab,t:`Your next step is on <b>${NAMES[st.p]}</b>. Tap it.`}}
+ for(const c of st.c){const el=$q(c.s);if(el)return {el,t:c.t,s:c.s}}
+ if(st.skipIfMissing){i++;save();return cur()}
+ return {el:null,t:st.c[0].t}}
+function place(){const c=cur();if(!c){box.hidden=ring.hidden=arr.hidden=true;return}
+ box.hidden=false;document.getElementById('gdN').textContent='Practice guide · step '+(i+1)+' of '+S.length;
+ const T=document.getElementById('gdT');if(T.innerHTML!==c.t)T.innerHTML=c.t;
+ if(!c.el){ring.hidden=arr.hidden=true;box.style.top='auto';box.style.bottom='14px';return}
+ let r=c.el.getBoundingClientRect();const H=innerHeight,bh=box.offsetHeight,needB=56+bh+10,needA=58+bh+10,key=i+':'+PAGE+':'+(c.s||'');
+ // bring the target where the arrow and the green box both fit (once per step, so we never fight the player's own scrolling)
+ if(scrolled!==key){const fixed=getComputedStyle(c.el.closest('.testbar,#sheet,#cv,.flowbot')||document.body).position==='fixed'&&c.el.closest('.testbar,#sheet,#cv,.flowbot');
+   const off=r.bottom<70||r.top>H-70||(H-r.bottom<needB&&r.top<needA);
+   if(off&&!fixed){scrolled=key;const want=r.top<H/2?Math.max(70,Math.min(r.top,H*0.3)):Math.min(H*0.3,r.top);const dy=r.top-(off?H*0.3:want);
+     const sc=c.el.closest('.sw,.cvbox')||null;if(sc)sc.scrollBy({top:dy,behavior:'instant'});else scrollBy({top:dy,behavior:'instant'});r=c.el.getBoundingClientRect()}
+   else scrolled=key}
+ ring.hidden=false;Object.assign(ring.style,{left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:(r.height+10)+'px'});
+ arr.hidden=false;const ax=Math.min(innerWidth-46,Math.max(4,r.left+r.width/2-21));
+ const spB=H-r.bottom,spA=r.top,below=spB>=needB&&(spA<needA||r.top<H/2||spB>=spA);
+ if(below){arr.textContent='👆';arr.className='gdarrow up';arr.style.left=ax+'px';arr.style.top=(r.bottom+6)+'px';box.style.bottom='auto';box.style.top=(r.bottom+56)+'px'}
+ else if(spA>=needA){arr.textContent='👇';arr.className='gdarrow';arr.style.left=ax+'px';arr.style.top=(r.top-50)+'px';box.style.top='auto';box.style.bottom=(H-r.top+58)+'px'}
+ else{ // no room either side: arrow next to the target, box at the far edge
+   const topHalf=r.top+r.height/2<H/2;arr.textContent=topHalf?'👆':'👇';arr.className='gdarrow'+(topHalf?' up':'');arr.style.left=ax+'px';arr.style.top=(topHalf?Math.min(H-50,r.bottom+4):Math.max(4,r.top-48))+'px';
+   if(topHalf){box.style.top='auto';box.style.bottom='10px'}else{box.style.bottom='auto';box.style.top='10px'}}
+ const Bx=box.getBoundingClientRect();if(!(Bx.bottom<r.top-2||Bx.top>r.bottom+2)){if(r.top+r.height/2<H/2){box.style.top='auto';box.style.bottom='10px'}else{box.style.bottom='auto';box.style.top='10px'}}}
+
+function next(){if(i>=0&&i<S.length-1){i++;save();setTimeout(place,60)}else if(i===S.length-1){i=-1;try{localStorage.setItem('arpGuide','done')}catch(e){}place()}}
+document.addEventListener('click',e=>{if(i<0)return;const st=S[i];if(!st||st.ev==='change')return;if(st.p!=='*'&&st.p!==PAGE)return;if(e.target.closest(st.on))next()},true);
+const onPick=e=>{if(i<0)return;const st=S[i];if(st&&st.ev==='change'&&st.p===PAGE&&e.target.matches(st.on)&&e.target.value)next()};document.addEventListener('change',onPick,true);document.addEventListener('input',onPick,true);
+document.getElementById('gdX').onclick=()=>{i=-1;save();place()};
+try{if(localStorage.getItem('arpGuide')==='done')i=-1}catch(e){}
+setInterval(place,250);addEventListener('resize',place);addEventListener('scroll',place,{passive:true});place();
+})();</script>
+</body></html>

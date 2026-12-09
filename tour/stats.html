@@ -1,0 +1,238 @@
+<!doctype html><html lang="en"><head><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="/icon.svg" type="image/svg+xml"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Practice · Stats</title>
+<style>
+:root{--ink:#1d1d1b;--muted:#6f6a60;--line:#e7e0d2;--paper:#f7f4ee;--gold:#b8955a;--gold2:#c2a069;--goldbg:#fbf3e3;--green:#1f7a4d;--greenbg:#eaf6ef}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+.testbar{position:fixed;top:0;left:0;right:0;z-index:80;height:46px;display:flex;align-items:center;gap:6px;padding:0 10px;background:#5c4210;color:#fff;font-size:12px;font-weight:800}
+.testbar span{flex:1}.testbar button{border:0;border-radius:8px;padding:7px 9px;font:inherit;font-size:11.5px;font-weight:800;background:#fbf3e3;color:#5c4210;cursor:pointer}
+.wrap{max-width:430px;margin:auto;padding:58px 14px 28px}
+.brand{font-weight:900;letter-spacing:.06em;font-size:15px}.brand span{display:block;font-size:10px;letter-spacing:.36em;color:var(--gold)}
+.tabs{display:flex;gap:6px;margin:10px 0 0}.tab{flex:1;border:1px solid var(--line);background:#fff;color:var(--muted);padding:9px 4px;border-radius:12px;font:inherit;font-weight:800;font-size:12.5px;line-height:1.15;cursor:pointer}.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px;margin-top:10px;box-shadow:0 6px 20px #2a20100f}
+.today{display:flex;justify-content:space-between;align-items:baseline;gap:8px;background:var(--greenbg);border:1px solid #bfe3cc;color:var(--green);border-radius:10px;padding:7px 10px;margin:0 0 10px;font-size:13px;font-weight:800}.today span{font-size:15px;font-weight:900}
+label{display:block;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 4px}
+select{width:100%;font:inherit;font-size:16px;font-weight:800;padding:11px 30px 11px 12px;border:1.5px solid var(--ink);border-radius:12px;background:#fff;color:var(--ink);appearance:none;background-image:linear-gradient(45deg,transparent 50%,#1d1d1b 50%),linear-gradient(135deg,#1d1d1b 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 12px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.row{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.info{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px}.info b{color:var(--muted);font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;align-self:center}
+.banner{border-radius:12px;padding:9px 12px;font-weight:900;text-align:center;margin-bottom:8px;font-size:15px}
+.banner.won{background:#e7f6ee;color:var(--green);border:1px solid #bfe3cc}.banner.lost{background:#f6ecec;color:#9b2c2c;border:1px solid #ecc9c9}.banner.wait{background:#f3efe6;color:var(--muted);border:1px dashed #d8cfbd;font-size:13.5px}
+.pcourt3{position:relative;aspect-ratio:360/470;max-width:420px;margin:0 auto}.courtsvg{position:absolute;inset:0;width:100%;height:100%}
+.cpos{position:absolute;transform:translate(-50%,-50%);width:36%;z-index:2}.slot{display:flex;flex-direction:column;gap:3px}.cpos.far .slot{flex-direction:column-reverse}
+.pc{background:#fff;border-radius:9px;padding:6px 5px;font-weight:800;font-size:12.5px;text-align:center;box-shadow:0 1px 3px #0003}.pc.me{background:var(--ink);color:#fff}.pc i{font-style:normal;color:#c2862a;margin-right:3px}
+.ps{background:#fbf3e3;border:1px dashed #d9b46a;color:#8a5a12;border-radius:7px;padding:2px 4px;font-size:10.5px;font-weight:800;text-align:center}.ps.me{background:var(--ink);color:#fff;border-style:solid}
+.score{position:absolute;transform:translate(-50%,-50%);z-index:3;min-width:46px;text-align:center;font-weight:900;font-size:26px;line-height:1;padding:6px 8px;border-radius:12px;background:#fff;color:var(--ink);box-shadow:0 2px 6px #0005}.score.w{background:#1f9d55;color:#fff}
+.tag{position:absolute;transform:translate(-50%,-50%);z-index:3;font-size:10px;font-weight:900;letter-spacing:.14em;color:#fff;background:#1d1d1bcc;border-radius:6px;padding:2px 8px;white-space:nowrap}.tag.you{background:#b8955a}
+.netlbl{position:absolute;left:50%;transform:translate(-50%,-145%);z-index:3;background:#fff;font-size:11px;font-weight:900;letter-spacing:.06em;border-radius:999px;padding:2px 10px;box-shadow:0 1px 3px #0004;white-space:nowrap}
+.kbig{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--gold2);color:var(--ink);font:inherit;font-size:16px;font-weight:900;padding:14px;cursor:pointer;box-shadow:0 2px 0 #a8833f}
+.kline{margin-top:10px;text-align:center;font-size:13px;font-weight:800;color:#8a5a12;background:var(--goldbg);border-radius:10px;padding:8px}
+.kbar{margin-top:10px;border-radius:10px;padding:9px 12px;font-size:13.5px;font-weight:800;display:flex;justify-content:space-between;align-items:center;background:var(--greenbg);color:var(--green)}.kbar button{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:9px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer}
+.empty{color:var(--muted);text-align:center;padding:18px 6px}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+#sheet{position:fixed;inset:0;z-index:60;background:#000a;display:flex;align-items:flex-end;justify-content:center}.sw{background:var(--paper);width:100%;max-width:560px;max-height:94vh;overflow-y:auto;border-radius:20px 20px 0 0;padding:14px 14px 20px}
+.sh{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}.sh b{font-size:18px}.sh button{border:0;background:#e9e3d6;border-radius:50%;width:34px;height:34px;font-size:16px;cursor:pointer}
+.kq{font-size:12px;font-weight:900;color:#5c4210;margin:10px 0 5px}
+.kwin{display:grid;gap:8px}.kwin button{border:2px solid #d9b46a;background:#fff;border-radius:12px;padding:12px 6px;font:inherit;font-size:16px;font-weight:800;min-height:58px;cursor:pointer;color:var(--ink)}.kwin button.on{background:var(--green);border-color:var(--green);color:#fff}.kwin button.on::before{content:'✓ '}
+.kg{display:flex;gap:8px}.kg button{flex:1;border:2px solid #d9b46a;background:#fff;border-radius:12px;padding:10px 0;font:inherit;font-size:24px;font-weight:900;min-height:60px;line-height:1.05;cursor:pointer;color:var(--ink)}.kg button small{display:block;font-size:9.5px;font-weight:800;color:#8a5a12}.kg button.on{background:var(--gold2);border-color:#a8833f}
+.kprev{text-align:center;font-size:15px;margin:10px 0 0;min-height:20px}
+.ksave{display:block;width:100%;margin-top:10px;border:0;border-radius:12px;background:var(--green);color:#fff;font:inherit;font-size:18px;font-weight:800;padding:15px;cursor:pointer}.ksave:disabled{opacity:.45}
+.klink{display:block;margin:10px auto 0;border:0;background:none;color:#8a5a12;font:inherit;font-size:13px;font-weight:700;text-decoration:underline;cursor:pointer}
+.kcancel{display:block;width:100%;margin-top:8px;border:1px solid var(--gold2);border-radius:11px;background:#fff;color:#5c4210;font:inherit;font-size:14px;font-weight:800;padding:10px;cursor:pointer}
+.tc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tc label{text-transform:none;letter-spacing:0;font-size:12px;color:#5c4210}.tc select{font-size:20px;text-align:center;padding:8px 26px 8px 10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,40px);opacity:0;transition:.25s;background:var(--ink);color:#fff;border-radius:12px;padding:11px 16px;font-weight:800;font-size:14px;z-index:90;max-width:90vw;text-align:center;pointer-events:none}#toast.show{opacity:1;transform:translate(-50%,0)}
+.hidden{display:none!important}
+.foot{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+
+.seg{display:flex;gap:6px;margin:12px 0 0}.seg button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 4px;font:inherit;font-size:12.5px;font-weight:800;color:var(--muted);cursor:pointer}.seg button.on{background:var(--green);border-color:var(--green);color:#fff}
+h2{font-size:17px;margin:0 0 2px;display:flex;justify-content:space-between;align-items:center;gap:6px}.sub2{font-size:12px;color:var(--muted);margin-bottom:8px}
+h3{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--gold);margin:14px 0 4px}
+.info{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 9px;font:inherit;font-size:11.5px;font-weight:800;color:var(--green);cursor:pointer;white-space:nowrap}
+.tw{overflow-x:auto;margin:0 -4px}table{width:100%;border-collapse:collapse}
+th{font-size:10px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:right;padding:7px 4px;border-bottom:1px solid var(--line);white-space:nowrap;cursor:pointer;user-select:none}th.on{color:var(--green)}
+td{padding:8px 4px;border-bottom:1px solid #f0ebe1;font-size:13.5px;text-align:right;white-space:nowrap}th.l,td.l{text-align:left;white-space:normal}tbody tr{cursor:pointer}tbody tr:active{background:#f3efe6}
+tr.meRow td{background:var(--goldbg);font-weight:800}tr.off td{color:#b3ab9b}
+.mv{display:inline-block;margin-left:3px;font-size:9.5px;font-weight:900;color:#b3ab9b}.mv.up{color:var(--green)}.mv.dn{color:#a24b2c}.mv.new{color:#8a5a12}
+.my{display:block;width:100%;text-align:left;font:inherit;margin-top:10px;background:var(--ink);color:#fff;border:0;border-radius:16px;padding:14px;cursor:pointer}
+.my{display:grid;grid-template-columns:auto 1fr;gap:6px 14px}.myl small{display:block;font-size:10.5px;letter-spacing:.14em;font-weight:900;color:var(--gold2)}.myl b{display:block;font-size:34px;line-height:1.05}.myl span{font-size:12px;color:#d8d2c6}
+.myr{display:grid;grid-template-columns:1fr 1fr;gap:6px 10px;align-content:center}.myr b{display:block;font-size:17px}.myr span{font-size:11px;color:#d8d2c6}
+.best{grid-column:1/-1;font-size:13px;color:#d8d2c6;border-top:1px solid #ffffff22;padding-top:8px}.best b{color:#fff}
+.my .mv.up{color:#5fd39a}.my .mv.dn{color:#f0a088}
+#cv{position:fixed;inset:0;z-index:60;background:#000b;display:flex;align-items:center;justify-content:center;padding:14px}.cvbox{background:var(--paper);border-radius:18px;max-width:440px;width:100%;max-height:92vh;overflow-y:auto;padding:12px 14px 16px}.cvbox p{font-size:14px;margin:6px 0 10px}
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}.mini div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}.mini b{display:block;font-size:18px}.mini span{font-size:11px;color:var(--muted)}
+.tg{font-size:10px;font-weight:900;letter-spacing:.06em;padding:2px 7px;border-radius:20px}.tg.w{background:var(--greenbg);color:var(--green)}.tg.l{background:#fbeae4;color:#a24b2c}
+a.tab{display:flex;align-items:center;justify-content:center;text-align:center;text-decoration:none}.tbk{color:#fbf3e3;text-decoration:none;font-weight:900;margin-right:6px}.tdone{border-radius:8px;padding:7px 10px;font-size:11.5px;font-weight:900;background:#3fb67a;color:#fff;text-decoration:none}
+#sheet,#cv{z-index:85!important}#cv{padding-top:calc(58px + env(safe-area-inset-top))!important}.sh button,#cvx{width:44px!important;height:44px!important;font-size:20px!important}</style></head><body>
+<div class="testbar"><a class="tbk" href="./">◀ Tour</a><span>PRACTICE</span><button id="tDay">Save another day</button><button id="tReset">Reset</button><a class="tdone" href="done.html">✓ Done</a></div>
+<main class="wrap">
+<div class="brand">{{CLUBUP}}<span>PADEL · PLAYERS</span></div>
+<nav class="tabs"><a class="tab " href="court.html">My Court</a><a class="tab " href="results.html">Today’s Results</a><a class="tab on" href="stats.html">Stats</a><a class="tab " href="rules.html">Rules</a></nav>
+<div class="card"><label for="me">Player</label><select id="me"></select></div>
+<div id="mycard"></div>
+<div class="seg"><button data-v="players">Players</button><button data-v="today">Teams today</button><button data-v="teams">Teams all-time</button></div>
+<div id="body"></div>
+<div class="foot">Practice mode — sample scores. Nothing you do here is saved or sent. When you’re comfortable, tap <a href="done.html"><b>✓ Done</b></a> to get the live app.</div>
+</main>
+<div id="cv" class="hidden"><div class="cvbox"><div class="sh"><b id="cvt"></b><button id="cvx" aria-label="Close">✕</button></div><div id="cvb"></div></div></div>
+<div id="toast" role="status"></div>
+<script>
+const $=s=>document.querySelector(s);
+const NAMES=['Alan K.', 'Art B.', 'Ben D.', 'Bert B.', '{{ADMINFIRST}} S.', 'Craig F.', 'Errol G.', 'Gary G.', 'Gary P.', 'Gary T.', 'Jamie L.', 'Jeff C.', 'John S.', 'Lyle W.', 'Mark F.', 'Marty J.', 'Nathan F.', 'Randy A.', 'Richie F.', 'Steve C.', 'Steven L.', 'Alan J.'];
+const SK=[0.9, 0.2, 1.2, 0.1, 1.2, 0.3, 0.7, 0.8, 1.1, 0.2, 0.5, 0.6, -0.1, -0.7, 0.9, 0.9, -0.7, 0.5, 0.5, 0.6, 1.1, 1.2]; // hidden skill, only used to make fake results look real
+let seed,MATCHES,TODAY,PREV=null;
+const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646};
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const DATES=['Sep 22','Sep 29','Oct 6','Oct 13','Oct 20','Oct 27','Nov 3','Nov 10','Nov 17','Nov 24'];
+function playDay(date){const out=[];for(let r=1;r<=3;r++){const ps=shuffle(NAMES.slice()).slice(0,20);
+  for(let c=0;c<5;c++){const t=[[ps[c*4],ps[c*4+1]],[ps[c*4+2],ps[c*4+3]]],d=SK[NAMES.indexOf(t[0][0])]+SK[NAMES.indexOf(t[0][1])]-SK[NAMES.indexOf(t[1][0])]-SK[NAMES.indexOf(t[1][1])];
+   const p=1/(1+Math.exp(-d*1.2));let a=0;for(let g=0;g<6;g++)if(rnd()<p)a++;
+   out.push({date,round:r,court:c+1,teams:t,s1:a,s2:6-a,gp:a===3?(rnd()<p?1:2):0})}}return out}
+function reset(){seed=20261020;MATCHES=[];for(let i=0;i<4;i++)MATCHES.push(...playDay(DATES[i]));TODAY=DATES[4];MATCHES.push(...playDay(TODAY));PREV=null}
+reset();
+$('#me').innerHTML='<option value="">— choose your name —</option>'+NAMES.slice().sort().map(n=>`<option>${n}</option>`).join('');
+function toast(t){const e=$('#toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2800)}
+const fin=m=>[m.s1+(m.gp===1?.5:0),m.s2+(m.gp===2?.5:0)];
+const winOf=m=>m.s1>m.s2?1:m.s2>m.s1?2:m.gp;
+const rankScore=(pts,pl)=>(pts+6)/(pl+12),rt=v=>(100*v).toFixed(1);
+function players(list){const all=new Map();
+ for(const m of list){const f=fin(m),w=winOf(m);m.teams.forEach((t,ti)=>t.forEach(n=>{if(!all.has(n))all.set(n,{name:n,pl:0,w:0,l:0,rw:0,rp:0,mw:0,ml:0,days:new Set()});const x=all.get(n);
+  x.pl+=6;x.w+=ti?m.s2:m.s1;x.l+=ti?m.s1:m.s2;x.rw+=f[ti];x.rp+=f[0]+f[1];x.days.add(m.date);if(w===ti+1)x.mw++;else x.ml++}))}
+ return [...all.values()].map(x=>({...x,pct:x.w/x.pl,rs:rankScore(x.rw,x.rp)}))}
+function pairs(list){const P=new Map();
+ for(const m of list){const f=fin(m),w=winOf(m);m.teams.forEach((t,ti)=>{const k=t.slice().sort().join(' & ');if(!P.has(k))P.set(k,{name:k,ids:t,n:0,mw:0,ml:0,w:0,l:0,gpw:0,gpl:0,rw:0,rl:0});const x=P.get(k);
+  x.n++;x.w+=ti?m.s2:m.s1;x.l+=ti?m.s1:m.s2;x.rw+=f[ti];x.rl+=f[1-ti];if(w===ti+1)x.mw++;else x.ml++;if(m.gp){if(m.gp===ti+1)x.gpw++;else x.gpl++}})}
+ return [...P.values()].map(x=>({...x,rs:rankScore(x.rw,x.rw+x.rl)}))}
+let view=(()=>{try{return localStorage.getItem('t4view')||'players'}catch{return 'players'}})(),sortK=null,sortDir=-1;
+const ranked=()=>players(MATCHES).sort((a,b)=>b.rs-a.rs||b.pl-a.pl||a.name.localeCompare(b.name));
+function prevRanks(){const before=MATCHES.filter(m=>m.date!==TODAY);return new Map(players(before).sort((a,b)=>b.rs-a.rs||b.pl-a.pl||a.name.localeCompare(b.name)).map((x,i)=>[x.name,i+1]))}
+function mv(n,i,pr){const p=pr.get(n);if(!p)return '<span class="mv new">new</span>';const d=p-(i+1);return d>0?`<span class="mv up">▲${d}</span>`:d<0?`<span class="mv dn">▼${-d}</span>`:'<span class="mv">–</span>'}
+function sorted(rows,def){if(!sortK)return rows;return rows.slice().sort((a,b)=>{const va=a[sortK],vb=b[sortK];return (typeof va==='string'?va.localeCompare(vb):va-vb)*-sortDir})}
+const th=(k,l,cls='')=>`<th data-sort="${k}" class="${cls} ${sortK===k?'on':''}">${l}${sortK===k?(sortDir<0?' ▾':' ▴'):''}</th>`;
+function render(){const n=$('#me').value;try{localStorage.setItem('t2me',n);localStorage.setItem('t4view',view)}catch{}
+ document.querySelectorAll('.seg button').forEach(b=>b.classList.toggle('on',b.dataset.v===view));
+ const R=ranked(),pr=prevRanks(),days=new Set(MATCHES.map(m=>m.date)).size;
+ // my card
+ const i=R.findIndex(x=>x.name===n);
+ if(i>=0){const x=R[i],mine=pairs(MATCHES).filter(p=>p.ids.includes(n)).sort((a,b)=>b.rs-a.rs),best=mine[0];
+  $('#mycard').innerHTML=`<button class="my" data-p="${n}"><div class="myl"><small>YOUR RANK</small><b>#${i+1}</b><span>of ${R.length} ${mv(n,i,pr)}</span></div><div class="myr"><div><b>${x.mw}–${x.ml}</b><span>matches W–L</span></div><div><b>${Math.round(100*x.pct)}%</b><span>games won</span></div><div><b>${x.days.size}</b><span>days played</span></div><div><b>${rt(x.rs)}</b><span>score</span></div></div>${best?`<div class="best">Best partner: <b>${best.ids.find(p=>p!==n)}</b> · ${best.mw}–${best.ml}</div>`:''}</button>`}
+ else $('#mycard').innerHTML='';
+ let h='';
+ if(view==='players'){
+  const rows=sorted(R.map((x,j)=>({...x,rank:j+1})));
+  h=`<div class="card"><h2>Players · all-time <button class="info" data-info>ⓘ How the score works</button></h2><div class="sub2">${days} saved days · ranked by Score</div>
+  <div class="tw"><table><thead><tr>${th('rank','#')}${th('name','Player','l')}${th('pl','Games')}${th('w','Won')}${th('l','Lost')}${th('pct','Win %')}${th('rs','Score')}</tr></thead><tbody>${rows.map(x=>`<tr class="${x.name===n?'meRow':''}" data-p="${x.name}"><td>${x.rank}${mv(x.name,x.rank-1,pr)}</td><td class="l">${x.name}</td><td>${x.pl}</td><td>${x.w}</td><td>${x.l}</td><td>${Math.round(100*x.pct)}%</td><td><b>${rt(x.rs)}</b></td></tr>`).join('')}</tbody></table></div></div>`;
+ }else{
+  const list=view==='today'?MATCHES.filter(m=>m.date===TODAY):MATCHES;
+  let rows=pairs(list).sort(view==='today'?(a,b)=>b.mw-a.mw||(b.w-b.l)-(a.w-a.l):(a,b)=>b.rs-a.rs||b.n-a.n).map((x,j)=>({...x,rank:j+1,wl:x.mw-x.ml,gd:x.w-x.l}));
+  rows=sorted(rows);
+  const tbl=rs=>`<div class="tw"><table><thead><tr>${th('rank','#')}${th('name','Team','l')}${th('n','Played')}${th('wl','W–L')}${th('gd','Games')}${th('gpw','GP')}${th('rs','Score')}</tr></thead><tbody>${rs.map(x=>`<tr class="${x.ids.includes(n)?'meRow':''}" data-t="${x.name}"><td>${x.rank}</td><td class="l">${x.name}</td><td>${x.n}</td><td>${x.mw}–${x.ml}</td><td>${x.w}–${x.l}</td><td>${x.gpw||x.gpl?x.gpw+'–'+x.gpl:'—'}</td><td><b>${rt(x.rs)}</b></td></tr>`).join('')}</tbody></table></div>`;
+  h=`<div class="card"><h2>${view==='today'?'Teams today · '+TODAY:'Teams · all-time'}</h2><div class="sub2">${view==='today'?list.length+' matches saved · ranked by matches won, then games':'Every pair who started together · ranked by Score'}</div>${tbl(view==='teams'?rows.slice(0,30):rows)}</div>`;
+  if(view==='teams'&&n){const mine=rows.filter(x=>x.ids.includes(n));if(mine.length)h+=`<div class="card"><h2>Your partners</h2>${tbl(mine)}</div>`}
+ }
+ $('#body').innerHTML=h;
+}
+function showPlayer(n){const R=ranked(),i=R.findIndex(x=>x.name===n),x=R[i],ds=[...new Set(MATCHES.map(m=>m.date))];
+ const dayRows=ds.map(d=>{const ms=MATCHES.filter(m=>m.date===d&&m.teams.flat().includes(n));if(!ms.length)return `<tr class="off"><td class="l">${d}</td><td colspan="3">did not play</td></tr>`;
+  let mw=0,ml=0,gw=0,gl=0;ms.forEach(m=>{const t=m.teams[0].includes(n)?0:1;if(winOf(m)===t+1)mw++;else ml++;gw+=t?m.s2:m.s1;gl+=t?m.s1:m.s2});
+  return `<tr><td class="l">${d}${d===TODAY?' (today)':''}</td><td>${mw}–${ml}</td><td>${gw}–${gl}</td><td>${Math.round(100*gw/(gw+gl))}%</td></tr>`}).join('');
+ const ps=pairs(MATCHES).filter(p=>p.ids.includes(n)).sort((a,b)=>b.mw-a.mw||b.n-a.n);
+ $('#cvt').textContent=`${n} · #${i+1} of ${R.length}`;
+ $('#cvb').innerHTML=`<div class="mini"><div><b>${x.mw}–${x.ml}</b><span>matches</span></div><div><b>${x.w}–${x.l}</b><span>games</span></div><div><b>${rt(x.rs)}</b><span>score</span></div></div>
+ <h3>Day by day</h3><div class="tw"><table><thead><tr><th class="l">Day</th><th>Matches</th><th>Games</th><th>Win %</th></tr></thead><tbody>${dayRows}</tbody></table></div>
+ <h3>Partners</h3><div class="tw"><table><thead><tr><th class="l">With</th><th>Played</th><th>W–L</th><th>Games</th></tr></thead><tbody>${ps.map(p=>`<tr><td class="l">${p.ids.find(q=>q!==n)}</td><td>${p.n}</td><td>${p.mw}–${p.ml}</td><td>${p.w}–${p.l}</td></tr>`).join('')}</tbody></table></div>`;
+ $('#cv').classList.remove('hidden')}
+function showTeam(k){const ms=MATCHES.filter(m=>m.teams.some(t=>t.slice().sort().join(' & ')===k));
+ $('#cvt').textContent=k;
+ $('#cvb').innerHTML=`<h3>Every match together</h3><div class="tw"><table><thead><tr><th class="l">Day</th><th class="l">Against</th><th>Score</th><th></th></tr></thead><tbody>${ms.map(m=>{const t=m.teams[0].slice().sort().join(' & ')===k?0:1,w=winOf(m)===t+1;return `<tr><td class="l">${m.date} · M${m.round}</td><td class="l">${m.teams[1-t].join(' & ')}</td><td>${t?m.s2:m.s1}–${t?m.s1:m.s2}${m.gp?' ★':''}</td><td><span class="tg ${w?'w':'l'}">${w?'WON':'LOST'}</span></td></tr>`}).join('')}</tbody></table></div>`;
+ $('#cv').classList.remove('hidden')}
+function showInfo(){$('#cvt').textContent='How the score works';
+ $('#cvb').innerHTML=`<p><b>Score = (games won + 6) ÷ (games played + 12)</b>, shown out of 100.</p><p>It’s your share of games won, but everyone starts with 6 won out of 12 “pretend” games. That keeps someone who won 5 of 6 games on their first day from jumping straight to #1 — the more you play, the more the score is really yours.</p><p>A Golden Point counts as half a game: a 50% win for the winners and a 50% loss for the losers.</p><p>▲▼ shows how many places you moved since the last saved day.</p>`;
+ $('#cv').classList.remove('hidden')}
+document.addEventListener('click',e=>{
+ const s=e.target.closest('[data-sort]');if(s){const k=s.dataset.sort;if(sortK===k)sortDir=-sortDir;else{sortK=k;sortDir=(k==='name'||k==='rank')?1:-1}render();return}
+ if(e.target.closest('[data-info]')){showInfo();return}
+ const p=e.target.closest('[data-p]');if(p){showPlayer(p.dataset.p);return}
+ const t=e.target.closest('[data-t]');if(t){showTeam(t.dataset.t);return}
+ const v=e.target.closest('.seg button');if(v){view=v.dataset.v;sortK=null;render();return}
+ if(e.target.closest('[data-soon]'))toast('That tab is tested on its own page')});
+$('#cvx').onclick=()=>$('#cv').classList.add('hidden');$('#cv').onclick=e=>{if(e.target.id==='cv')$('#cv').classList.add('hidden')};
+$('#me').onchange=render;
+$('#tDay').onclick=()=>{const i=DATES.indexOf(TODAY)+1;if(i>=DATES.length)return toast('That’s enough days for the test — tap Reset');const n=$('#me').value,R0=ranked(),r0=R0.findIndex(x=>x.name===n);TODAY=DATES[i];MATCHES.push(...playDay(TODAY));render();
+ const r1=ranked().findIndex(x=>x.name===n);toast(n&&r0>=0?`${TODAY} saved — ${n} ${r1<r0?'moved up to':r1>r0?'dropped to':'stays at'} #${r1+1}`:`${TODAY} saved — stats updated`)};
+$('#tReset').onclick=()=>{reset();render();toast('Reset — 5 saved days')};
+try{const s=localStorage.getItem('t2me');if(s&&NAMES.includes(s))$('#me').value=s}catch{}
+render();
+</script><script>if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})</script><div id="livePop" class="lp" hidden role="dialog" aria-modal="true" aria-labelledby="lpH"><div class="lpc"><small>PRACTICE DONE</small><h2 id="lpH">Here’s your live app</h2><p>Open this link on your phone. On a computer? Scan the code with your phone’s camera.</p><img class="lpqr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Fplayer.html" alt="QR code for the live player app"><div class="lpurl"><span id="lpUrl"></span><button type="button" id="lpCopy">Copy link</button></div><a class="lpgo" id="lpGo" href="/player.html">✓ Open the live app</a><ol class="lpsteps"><li>iPhone (Safari): Share ⬆︎ → <b>Add to Home Screen</b>. Android (Chrome): <b>Install</b>.</li><li>Pick your name under <b>Player</b>.</li></ol><button type="button" class="lpmore" id="lpMore">👆 Keep practicing</button></div></div>
+<style>.lp{position:fixed;inset:0;z-index:999;background:#000b;display:grid;place-items:center;padding:16px;overflow:auto}.lp[hidden]{display:none}.lpc{width:100%;max-width:400px;background:#1d1d1b;color:#fff;border-radius:22px;padding:22px 18px;text-align:center;font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;box-shadow:0 20px 60px #000a;animation:lpin .35s ease-out}@keyframes lpin{from{transform:translateY(24px) scale(.96);opacity:0}}.lpc small{display:block;font-size:11px;letter-spacing:.2em;font-weight:900;color:#c2a069}.lpc h2{font-size:24px;margin:6px 0}.lpc p{margin:0 0 12px;color:#d8d2c6;font-size:14px}.lpqr{display:block;width:170px;height:170px;margin:0 auto 12px;background:#fff;border-radius:12px;padding:6px}.lpurl{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;margin-bottom:12px}.lpurl span{font-weight:800;color:#e2c38c;word-break:break-all}.lpurl button,.lpmore{border:1px solid #fff5;background:none;color:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:13px;font-weight:800;cursor:pointer}.lpgo{display:block;border-radius:14px;padding:14px;font-weight:900;font-size:17px;text-decoration:none;background:#c2a069;color:#1d1d1b}.lpsteps{text-align:left;margin:12px 0;padding-left:20px;font-size:13.5px;color:#d8d2c6}.lpsteps b{color:#fff}.lpmore{margin-top:2px}</style>
+<script>(function(){const P=document.getElementById('livePop'),url=location.origin+'/player.html';document.getElementById('lpUrl').textContent=url.replace(/^https?:\/\//,'');
+function show(){P.hidden=false}
+document.addEventListener('click',e=>{const a=e.target.closest('a[href="done.html"]');if(a){e.preventDefault();show()}});
+document.getElementById('lpMore').onclick=()=>{P.hidden=true};
+document.getElementById('lpGo').onclick=()=>{try{localStorage.setItem('arpOnboard','done');localStorage.setItem('arpRulesSeen','2026-10-20c')}catch(e){}};
+document.getElementById('lpCopy').onclick=async()=>{const b=document.getElementById('lpCopy');try{await navigator.clipboard.writeText(url);b.textContent='✓ Copied'}catch(e){b.textContent=url}};
+if(/[?&]done=1/.test(location.search))show()})();</script>
+<div id="gd" class="gd" hidden><div class="gdtop"><span id="gdN"></span><button type="button" id="gdX" aria-label="Turn off the guide">Skip guide ✕</button></div><p id="gdT"></p><button type="button" id="gdNext" class="gdnext" hidden>Next ›</button></div><div id="gdRing" class="gdring" hidden></div><div id="gdArrow" class="gdarrow" hidden>👇</div>
+<style>.gd{pointer-events:none;position:fixed;z-index:900;left:12px;right:12px;max-width:380px;margin:0 auto;background:#1f7a4d;color:#fff;border-radius:16px;padding:10px 14px 12px;box-shadow:0 12px 34px #0006;font:14.5px/1.4 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;transition:top .25s,bottom .25s}.gd[hidden],.gdring[hidden],.gdarrow[hidden]{display:none}.gdtop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;font-weight:900;letter-spacing:.12em;text-transform:uppercase;color:#cdeedb}.gd button{pointer-events:auto}.gdtop button{border:0;background:none;color:#cdeedb;font:inherit;font-size:11px;letter-spacing:.04em;text-transform:none;cursor:pointer;text-decoration:underline}.gd p{margin:4px 0 0;font-size:15.5px;font-weight:700}.gd p b{color:#ffe7a8}.gdnext{margin-top:8px;border:0;border-radius:999px;background:#fff;color:#1f7a4d;font:inherit;font-weight:900;padding:7px 16px;cursor:pointer}
+.gdring{position:fixed;z-index:899;pointer-events:none;border:3px solid #f5c542;border-radius:12px;box-shadow:0 0 0 4px #f5c54255;animation:gdp 1.2s ease-in-out infinite}@keyframes gdp{50%{box-shadow:0 0 0 10px #f5c54200}}
+.gdarrow{position:fixed;z-index:902;pointer-events:none;font-size:42px;line-height:1;filter:drop-shadow(0 3px 4px #0007);animation:gdb .8s ease-in-out infinite alternate}.gdarrow.up{animation-name:gdbu}@keyframes gdb{0%{transform:translateY(0);opacity:1}50%{opacity:.35}100%{transform:translateY(9px);opacity:1}}@keyframes gdbu{0%{transform:translateY(0);opacity:1}50%{opacity:.35}100%{transform:translateY(-9px);opacity:1}}</style>
+<script>(function(){
+const PAGE=((location.pathname.match(/(court|results|stats|rules)\.html/)||[])[1])||(((document.querySelector('a.tab.on')||{}).outerHTML||'').match(/(court|results|stats|rules)\.html/)||[])[1]||'court';
+const NAMES={court:'My Court',results:'Today’s Results',stats:'Stats',rules:'Rules'};
+const $q=s=>{const l=[...document.querySelectorAll(s)].filter(e=>e.offsetParent!==null||getComputedStyle(e).position==='fixed');return l[0]||null};
+const S=[
+ {p:'court',c:[{s:'#me',t:'<b>Start here.</b> Choose your name. Tip: pick <b>Richie F.</b> — he keeps score, so you can try entering one.'}],ev:'change',on:'#me'},
+ {p:'court',c:[{s:'.kbig',t:'You’re the scorekeeper. Tap <b>★ Enter the score</b>.'},{s:'#me',t:'This player isn’t keeping score right now. Choose <b>Richie F.</b> to try entering a score.'}],on:'.kbig'},
+ {p:'court',c:[{s:'#sheet:not(.hidden) .ksave:not([disabled])',t:'Tap <b>Save score</b>.'},{s:'#sheet:not(.hidden) .kwin:not(:has(.on))',t:'1 · Tap the team that <b>won the court</b>.'},{s:'#sheet:not(.hidden) .kg',t:'2 · Tap how many <b>games the winners won</b>.'},{s:'#sheet:not(.hidden) .tc',t:'2 · Set the games as they stood when time was called.'},{s:'.kbig,.kbar button',t:'Tap <b>★ Enter the score</b>.'}],on:'.ksave'},
+ {p:'court',c:[{s:'a.tab[href="results.html"],a.tab[onclick*="results.html"]',t:'✓ Saved! Your score now shows on your court. Next, tap <b>Today’s Results</b>.'}],on:'a.tab[href="results.html"],a.tab[onclick*="results.html"]'},
+ {p:'results',c:[{s:'#tOne',t:'Tap <b>Next court saved</b> to watch another court’s score come in.'}],on:'#tOne'},
+ {p:'results',c:[{s:'[data-c]',t:'Tap any <b>court</b> to see it close up.'}],on:'[data-c]'},
+ {p:'results',c:[{s:'#cv:not(.hidden) #cvx',t:'Tap <b>✕</b> to close it.'}],on:'#cvx',skipIfMissing:1},
+ {p:'results',c:[{s:'.seg [data-v="mine"]',t:'Tap <b>My matches</b> to see only yours.'}],on:'.seg [data-v="mine"]'},
+ {p:'results',c:[{s:'#tAll',t:'Tap <b>All finish</b> — every court comes in.'}],on:'#tAll'},
+ {p:'results',c:[{s:'a.tab[href="stats.html"],a.tab[onclick*="stats.html"]',t:'Next, tap <b>Stats</b>.'}],on:'a.tab[href="stats.html"],a.tab[onclick*="stats.html"]'},
+ {p:'stats',c:[{s:'#mycard .my',t:'This is <b>your card</b>: your rank, wins and score. Tap it.'}],on:'#mycard .my'},
+ {p:'stats',c:[{s:'#cv:not(.hidden) #cvx',t:'Your season record. Tap <b>✕</b> to close.'}],on:'#cvx',skipIfMissing:1},
+ {p:'stats',c:[{s:'.seg [data-v="players"]',t:'Tap <b>Players</b> to see everyone’s standing.'}],on:'.seg [data-v="players"]'},
+ {p:'stats',c:[{s:'[data-sort="pct"]',t:'Tap a <b>column heading</b> (like Win %) to sort.'},{s:'[data-sort]',t:'Tap a <b>column heading</b> to sort.'}],on:'[data-sort]'},
+ {p:'stats',c:[{s:'tr[data-p]',t:'Tap a <b>player</b> to see their record.'}],on:'tr[data-p]'},
+ {p:'stats',c:[{s:'#cv:not(.hidden) #cvx',t:'Tap <b>✕</b> to close.'}],on:'#cvx',skipIfMissing:1},
+ {p:'stats',c:[{s:'.seg [data-v="today"]',t:'Tap <b>Teams today</b> — how each pair did today.'}],on:'.seg [data-v="today"]'},
+ {p:'stats',c:[{s:'.seg [data-v="teams"]',t:'Tap <b>Teams all-time</b> — every pair, all season.'}],on:'.seg [data-v="teams"]'},
+ {p:'stats',c:[{s:'#tDay',t:'Tap <b>Save another day</b> — watch the season stats grow.'}],on:'#tDay'},
+ {p:'*',c:[{s:'.tdone',t:'That’s it — nice work! Tap <b>✓ Done</b> to get your QR code and link to the live app.'}],on:'.tdone'}
+];
+if(/[?&]flow=1/.test(location.search)||document.body.classList.contains('flow'))return;let i=0;try{const v=localStorage.getItem('arpGuide');if(v==='off')i=-1;else if(v)i=Math.min(+v||0,S.length-1)}catch(e){}
+if(/[?&]guide=1/.test(location.search))i=0;
+if(i===0&&PAGE==='court'){setTimeout(()=>{const m=document.getElementById('me');if(m&&m.value){m.value='';try{localStorage.removeItem('t2me')}catch(e){}m.dispatchEvent(new Event('change'))}},0)}
+let scrolled='';const box=document.getElementById('gd'),ring=document.getElementById('gdRing'),arr=document.getElementById('gdArrow');
+function save(){try{localStorage.setItem('arpGuide',i<0?'off':String(i))}catch(e){}}
+function cur(){if(i<0||i>=S.length)return null;const st=S[i];
+ if(st.p!=='*'&&st.p!==PAGE){const tab=$q(`a.tab[href="${st.p}.html"],a.tab[onclick*="${st.p}.html"]`);return {el:tab,t:`Your next step is on <b>${NAMES[st.p]}</b>. Tap it.`}}
+ for(const c of st.c){const el=$q(c.s);if(el)return {el,t:c.t,s:c.s}}
+ if(st.skipIfMissing){i++;save();return cur()}
+ return {el:null,t:st.c[0].t}}
+function place(){const c=cur();if(!c){box.hidden=ring.hidden=arr.hidden=true;return}
+ box.hidden=false;document.getElementById('gdN').textContent='Practice guide · step '+(i+1)+' of '+S.length;
+ const T=document.getElementById('gdT');if(T.innerHTML!==c.t)T.innerHTML=c.t;
+ if(!c.el){ring.hidden=arr.hidden=true;box.style.top='auto';box.style.bottom='14px';return}
+ let r=c.el.getBoundingClientRect();const H=innerHeight,bh=box.offsetHeight,needB=56+bh+10,needA=58+bh+10,key=i+':'+PAGE+':'+(c.s||'');
+ // bring the target where the arrow and the green box both fit (once per step, so we never fight the player's own scrolling)
+ if(scrolled!==key){const fixed=getComputedStyle(c.el.closest('.testbar,#sheet,#cv,.flowbot')||document.body).position==='fixed'&&c.el.closest('.testbar,#sheet,#cv,.flowbot');
+   const off=r.bottom<70||r.top>H-70||(H-r.bottom<needB&&r.top<needA);
+   if(off&&!fixed){scrolled=key;const want=r.top<H/2?Math.max(70,Math.min(r.top,H*0.3)):Math.min(H*0.3,r.top);const dy=r.top-(off?H*0.3:want);
+     const sc=c.el.closest('.sw,.cvbox')||null;if(sc)sc.scrollBy({top:dy,behavior:'instant'});else scrollBy({top:dy,behavior:'instant'});r=c.el.getBoundingClientRect()}
+   else scrolled=key}
+ ring.hidden=false;Object.assign(ring.style,{left:(r.left-5)+'px',top:(r.top-5)+'px',width:(r.width+10)+'px',height:(r.height+10)+'px'});
+ arr.hidden=false;const ax=Math.min(innerWidth-46,Math.max(4,r.left+r.width/2-21));
+ const spB=H-r.bottom,spA=r.top,below=spB>=needB&&(spA<needA||r.top<H/2||spB>=spA);
+ if(below){arr.textContent='👆';arr.className='gdarrow up';arr.style.left=ax+'px';arr.style.top=(r.bottom+6)+'px';box.style.bottom='auto';box.style.top=(r.bottom+56)+'px'}
+ else if(spA>=needA){arr.textContent='👇';arr.className='gdarrow';arr.style.left=ax+'px';arr.style.top=(r.top-50)+'px';box.style.top='auto';box.style.bottom=(H-r.top+58)+'px'}
+ else{ // no room either side: arrow next to the target, box at the far edge
+   const topHalf=r.top+r.height/2<H/2;arr.textContent=topHalf?'👆':'👇';arr.className='gdarrow'+(topHalf?' up':'');arr.style.left=ax+'px';arr.style.top=(topHalf?Math.min(H-50,r.bottom+4):Math.max(4,r.top-48))+'px';
+   if(topHalf){box.style.top='auto';box.style.bottom='10px'}else{box.style.bottom='auto';box.style.top='10px'}}
+ const Bx=box.getBoundingClientRect();if(!(Bx.bottom<r.top-2||Bx.top>r.bottom+2)){if(r.top+r.height/2<H/2){box.style.top='auto';box.style.bottom='10px'}else{box.style.bottom='auto';box.style.top='10px'}}}
+
+function next(){if(i>=0&&i<S.length-1){i++;save();setTimeout(place,60)}else if(i===S.length-1){i=-1;try{localStorage.setItem('arpGuide','done')}catch(e){}place()}}
+document.addEventListener('click',e=>{if(i<0)return;const st=S[i];if(!st||st.ev==='change')return;if(st.p!=='*'&&st.p!==PAGE)return;if(e.target.closest(st.on))next()},true);
+const onPick=e=>{if(i<0)return;const st=S[i];if(st&&st.ev==='change'&&st.p===PAGE&&e.target.matches(st.on)&&e.target.value)next()};document.addEventListener('change',onPick,true);document.addEventListener('input',onPick,true);
+document.getElementById('gdX').onclick=()=>{i=-1;save();place()};
+try{if(localStorage.getItem('arpGuide')==='done')i=-1}catch(e){}
+setInterval(place,250);addEventListener('resize',place);addEventListener('scroll',place,{passive:true});place();
+})();</script>
+</body></html>
