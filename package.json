@@ -1,8 +1,8 @@
 {
   "name": "courtwise-padel-matchmaker",
-  "version": "28.3.0",
+  "version": "1.0.0",
   "private": true,
-  "description": "Addison Reserve Padel — match scheduling, scores and stats",
+  "description": "Padel club app — match scheduling, scores and stats",
   "scripts": {
     "start": "node server.js"
   },

@@ -10,14 +10,13 @@ const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || (process.env.LOCALAPPDATA ? path.join(process.env.LOCALAPPDATA, 'Courtwise-v13') : path.join(os.homedir(), '.courtwise-v13'));
 const DATA = path.join(DATA_DIR, 'padel-data.json');
 const SESSIONS = path.join(DATA_DIR, 'sessions.json');
+const REPORT_KEY = process.env.REPORT_KEY || crypto.randomBytes(16).toString('hex');   // set REPORT_KEY on Render to use the set-up report
 const BUILD = '2026.11.18.4500';
 const ADMIN_PIN = process.env.PADEL_ADMIN_PIN || (process.env.NODE_ENV === 'production' ? '' : '2468');
 if (!ADMIN_PIN) throw new Error('Set PADEL_ADMIN_PIN before starting this app in production.');
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
-const rosterSeed = [
-  ['Alan Kideckel',2,0,0],['Art Barzilay',1.5,53,39],['Ben Dulman',2.5,53,36],['Bert Blicher',2,53,31],['Brad Specter',2,52,28],['Craig Frater',3,50,27],['Errol Gordon',2.3,51,27],['Gary Gottdiener',3,53,26],['Gary Pollack',2.5,45,23],['Gary Tolchin',2,53,22],['Jamie Lebovitz',2,53,20],['Jeff Cole',3.5,46,19],['John Smith',3,53,18],['Lyle Wienick',1.5,53,16],['Mark Foley',2,38,14],['Marty Johnson',2,47,13],['Nathan Fishman',3,53,10],['Randy Abeles',2.3,18,6],['Richie Friedman',2.8,16,6],['Steve Florida Cohn',2.5,26,4],['Steven Lisser',2.3,6,0]
-];
+const rosterSeed = [];   // a new club starts with an empty roster; the admin adds players
 
 const now = () => new Date().toISOString();
 const PRINT_DRAFTS = new Map();   // v78: line-ups saved for printing (id → { at, snap })
@@ -58,6 +57,7 @@ function normalize(s) {
   s.lastCommit = s.lastCommit || null;
   s.venue = s.venue === 'indoor' ? 'indoor' : 'outdoor';
   s.altDay = s.altDay && Array.isArray(s.altDay.schedule) ? s.altDay : null;
+  s.club = clubClean(s.club);   // store version: the club's own name, organizer and phone
   return s;
 }
 function writeStateFile(state) {
@@ -73,6 +73,20 @@ function readStateRaw() {
 }
 function readState() { const s = readStateRaw(); try { if (dayGuard(s)) writeUpdated(s); } catch {} return s; }
 function writeUpdated(state) { state.updatedAt = now(); writeStateFile(state); return state; }
+// ---------- Club settings (store version): every club sets its own name, organizer, phone and location ----------
+const clubText = (v, max) => String(v == null ? '' : v).replace(/['`"\\<>${}]/g, m => (m === "'" ? '\u2019' : '')).replace(/\s+/g, ' ').trim().slice(0, max);
+function clubClean(c) {
+  c = c && typeof c === 'object' ? c : {};
+  const num = (v, lim) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && Math.abs(n) <= lim ? n : ''; };
+  return { name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+}
+const clubOf = s => clubClean(s && s.club);
+const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
+function fillClub(text, s, req) {
+  const c = clubOf(s), first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
+  return String(text).replace(/\{\{(CLUBUP|CLUB|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+}
+
 function publicState(state) {
   const copy = JSON.parse(JSON.stringify(state));
   delete copy.lastCommit;
@@ -82,7 +96,7 @@ function publicState(state) {
 
 // ---------- "Ask a question": answered by Claude when ANTHROPIC_API_KEY is set on the server, otherwise from the club guide ----------
 const ASK_GUIDE = [
-  'The app: Addison Reserve Padel player app at ar-padel.onrender.com/player.html. Matches are Monday and Friday at 8:30 am. Brad Specter runs the group and designed the app.',
+  'The app: {{CLUB}} Padel player app at {{SITE}}/player.html. Matches are Monday and Friday at 8:30 am. {{ADMIN}} runs the group and designed the app.',
   'Install: on iPhone open the link in Safari, tap Share then Add to Home Screen. On Android in Chrome tap Install. The app works on phones and computers.',
   'My Court tab: pick your name under Player (your phone remembers it). The green box shows the date, how many matches today, games per match and courts. Pick Match 1, 2 or 3 to see your court number, partner, your sub, opponents and the scorekeeper. Your team is always drawn at the bottom (YOUR SIDE), opponents at the top. Subs show next to the player they replace.',
   'Scorekeepers: every court in every match has one scorekeeper, marked with a star. The app picks them, usually the player with the highest attendance, and you keep score in every match you play that day, even as a sub. To enter a score: tap Enter the score, tap the team that won the court, tap the games the losing team won (the winners have 6), then Save score. Use Edit to fix a mistake. Scores go in one match at a time. Only the scorekeeper can enter that court\'s score. When the last court is saved, the day is saved to the stats automatically.',
@@ -90,40 +104,41 @@ const ASK_GUIDE = [
   'Golden Point: one deciding rally, no advantage; the receiving team chooses which of its two players receives the serve. Golden Point 3rd deuce: in a game, 1st deuce play advantage, 2nd deuce play advantage again, 3rd deuce the next rally is the Golden Point and wins the game. From Nov 23: when time is called, a level game is decided by a Golden Point, and if the match games are then level one more Golden Point decides the match (the team that last received serves, from the right box). On every Golden Point the receiving team chooses its receiver.',
   'Today\'s Results tab: every court with both teams, subs and score; a bar shows how many courts are saved; My matches shows only yours marked WON or LOST; tap a court to see it drawn.',
   'Stats tab: your rank card (rank, matches won-lost, share of games won, days played, best partner), the full player ranking with up/down arrows since the last play day, Teams today, Teams all-time and Your partners. Tap a column heading to sort, a name for details. Score = (games won + 6) / (games played + 12), shown out of 100, so the ranking settles as you play more. Attendance is not part of the ranking score. You are ranked once you have played 3 matches; if you miss 3 match days in a row you come off the ranking (your record is kept) until you have played 3 matches since coming back.',
-  'Club rules: warm-ups done before 8:30. Answer the Spond invite within 8 days of play; a reminder goes out on the 8th day; courts are booked from players who accepted in Spond. If you cannot make it after accepting, find your own substitute and text Brad right away. Every match ends within 25 minutes; if you finish early, exit the court. Disputes: settle it on your court; if you cannot agree, play the point over. If Brad cannot be there, play goes on as usual with the posted line-up. Rain: if rain is likely, Brad texts the day before asking who wants to play at Padel X.',
+  'Club rules: warm-ups done before 8:30. Answer the Spond invite within 8 days of play; a reminder goes out on the 8th day; courts are booked from players who accepted in Spond. If you cannot make it after accepting, find your own substitute and text {{ADMINFIRST}} right away. Every match ends within 25 minutes; if you finish early, exit the court. Disputes: settle it on your court; if you cannot agree, play the point over. If {{ADMINFIRST}} cannot be there, play goes on as usual with the posted line-up. Rain: if rain is likely, {{ADMINFIRST}} texts the day before asking who wants to play at Padel X.',
   'New this season: all scoring is in the app; everyone starts with a clean slate; subs come from attendance (the more you play, the less likely you are to be a sub); each sub is matched to one player; subs play at least half the match on the honor system and the player and sub get the same result; the app learns levels from results to keep matches close; miss 3 play days in a row and you go back to entry level.',
   'Padel basics: serve underhand after one bounce behind the service line, hit at or below the waist, diagonally into the box, two serves. A let that lands in is replayed unless it hits the fence. Let the serve bounce before returning. Your shot must bounce on their side before touching their glass or fence. You lose the point if the ball bounces twice on your side, you touch the net, it hits you or your partner, or you hit it twice. Change ends after the 1st game and every odd game. For anything else, the official FIP Rules of Padel apply.',
-  'Help: the app tour (4 minutes, with voice) is at ar-padel.onrender.com/tour/ and under Rules, Watch the app tour. Printouts: Rules, Help and printouts. Dropouts and player changes: text Brad Specter at 215-768-7632.'
+  'Help: the app tour (4 minutes, with voice) is at {{SITE}}/tour/ and under Rules, Watch the app tour. Printouts: Rules, Help and printouts. Dropouts and player changes: text {{ADMIN}} at {{PHONE}}.'
 ];
-// v38: player scoring switch. Off (the default): no scorekeepers, and only the admin (or Brad's own player app, signed in
+// v38: player scoring switch. Off (the default): no scorekeepers, and only the admin (or {{ADMINFIRST}}'s own player app, signed in
 // with the admin PIN) can enter scores. On: the ★ scorekeepers enter scores from the player app, as before.
 const playerScoringOn = s => s.playerScoring === true;
-const adminPlayerId = s => Number(s.adminPlayerId) || ((s.roster || []).find(p => /^brad\s+specter$/i.test(String(p.name || '').trim())) || {}).id || 0;
-const PAPER_GUIDE = 'Scores: there are no scorekeepers in the app right now. Write the games each team won on the paper score sheet at the courts (tick who won a Golden Point); Brad enters the scores in the app, and they show under Today\'s Results.';
+const adminPlayerId = s => Number(s.adminPlayerId) || 0;
+const PAPER_GUIDE = 'Scores: there are no scorekeepers in the app right now. Write the games each team won on the paper score sheet at the courts (tick who won a Golden Point); {{ADMINFIRST}} enters the scores in the app, and they show under Today\'s Results.';
 let KOTH_MINS = 20;
 const KOTH_GUIDE = n => `TODAY IS KING OF THE HILL: 4 matches, each ${KOTH_MINS} minutes, first team to ${n} games. Golden Point rules apply for ties or when time is called. Match 1 is set by % wins (best 4 on the top court). Each player gets a number, #1 or #2, on the score sheet and keeps it all day; every team is one #1 and one #2. After each match the WINNERS MOVE UP one court and the LOSERS MOVE DOWN one court (top-court winners stay, bottom-court losers stay). On the paper score sheet each player writes his name on the line for the next match that matches his result and number, e.g. 'Ct 2 winner #1'. On each court Team 1 = the #1 from the first pair + the #2 from the second pair, Team 2 = the #1 from the second pair + the #2 from the first pair. A sub and the player he subbed for swap in the next match (the sub takes his spot and number). The winning team on the top court in Match 4 are the Kings of the Hill.`;
 function formatGuide(s) {
   const n = scoreTotal(s), race = isRace(s), h = n / 2;
   if (s.koth) { KOTH_MINS = Number(s.matchMins) >= 20 && Number(s.matchMins) <= 45 ? Number(s.matchMins) : 20; return KOTH_GUIDE(n); }
-  if (race) return `Match format (set by Brad in the admin app, currently FIRST TEAM TO ${n} GAMES): the first team to win ${n} games wins the match. There are no ties: one team always reaches ${n} (${n}-0 up to ${n}-${n - 1}). Court time stays 25 minutes per match. If time is called before a team reaches ${n}: finish the point you are playing. If the game is then level, a Golden Point decides that game: the team that was serving keeps serving, from the box it would normally serve from. Then the team with more games wins the match (e.g. 4-3). If that leaves the games level (e.g. 4-4), including when the game Golden Point levels them, play ONE more Golden Point to decide the match: the team that last received now serves, serving from the right box. On every Golden Point the receiving team chooses which of its players receives the serve. The score stays as played. In the rankings a match Golden Point counts as half a game. Brad can also set the format to first to 5 or first to 6 games, or best of 6 games (6 games in all).`;
-  return `Match format (set by Brad in the admin app, currently BEST OF ${n} GAMES): play ${n} games in all; the team with more games wins (e.g. 4-2).${Number.isInteger(h) ? ` If it ends ${h}-${h}, one Golden Point decides the match.` : ''} Court time stays 25 minutes per match. If time is called first: finish the point you are playing; not level → the score stands and more games wins; level → a Golden Point decides the match. On every Golden Point the receiving team chooses which of its players receives the serve. In the rankings a match Golden Point counts as half a game. Brad can also set the format to first to 5 or first to 6 games.`;
+  if (race) return `Match format (set by {{ADMINFIRST}} in the admin app, currently FIRST TEAM TO ${n} GAMES): the first team to win ${n} games wins the match. There are no ties: one team always reaches ${n} (${n}-0 up to ${n}-${n - 1}). Court time stays 25 minutes per match. If time is called before a team reaches ${n}: finish the point you are playing. If the game is then level, a Golden Point decides that game: the team that was serving keeps serving, from the box it would normally serve from. Then the team with more games wins the match (e.g. 4-3). If that leaves the games level (e.g. 4-4), including when the game Golden Point levels them, play ONE more Golden Point to decide the match: the team that last received now serves, serving from the right box. On every Golden Point the receiving team chooses which of its players receives the serve. The score stays as played. In the rankings a match Golden Point counts as half a game. {{ADMINFIRST}} can also set the format to first to 5 or first to 6 games, or best of 6 games (6 games in all).`;
+  return `Match format (set by {{ADMINFIRST}} in the admin app, currently BEST OF ${n} GAMES): play ${n} games in all; the team with more games wins (e.g. 4-2).${Number.isInteger(h) ? ` If it ends ${h}-${h}, one Golden Point decides the match.` : ''} Court time stays 25 minutes per match. If time is called first: finish the point you are playing; not level → the score stands and more games wins; level → a Golden Point decides the match. On every Golden Point the receiving team chooses which of its players receives the serve. In the rankings a match Golden Point counts as half a game. {{ADMINFIRST}} can also set the format to first to 5 or first to 6 games.`;
 }
 const guideBase = s => ASK_GUIDE.map(p => /^Match format/.test(p) ? formatGuide(s) : p.replace('(the winners have 6)', isRace(s) ? `(the winners have ${scoreTotal(s)})` : '').replace(/From Nov 23: when time is called[^.]*\.[^.]*\./, isRace(s) ? 'When time is called, a level game is decided by a Golden Point, and if the match games are then level one more Golden Point decides the match (the team that last received serves, from the right box). On every Golden Point the receiving team chooses its receiver.' : 'When time is called and the games are level, a Golden Point decides the match. On every Golden Point the receiving team chooses its receiver.'));
-const guideFor = s => playerScoringOn(s) ? guideBase(s) : guideBase(s).map(p => /^Scorekeepers:/.test(p) ? PAPER_GUIDE : p.replace('all scoring is in the app; ', ''));
+const guideFor0 = s => playerScoringOn(s) ? guideBase(s) : guideBase(s).map(p => /^Scorekeepers:/.test(p) ? PAPER_GUIDE : p.replace('all scoring is in the app; ', ''));
+const guideFor = s => guideFor0(s).map(p => fillClub(p, s, null));
 const askHits = new Map();
-function askLocal(q, guide = ASK_GUIDE) {
+function askLocal(q, guide = guideFor(readState())) {
   const words = String(q).toLowerCase().match(/[a-z0-9]+/g) || [], stop = new Set('the a an is are do does i my me to of in on for and or what how when who can if it you your we our with at be this that'.split(' '));
   const syn = { tie: 'level', tied: 'level', draw: 'level', even: 'level', gp: 'golden', deuce: 'golden', miss: 'cannot', cant: 'cannot', sick: 'cannot', dropout: 'substitute', sub: 'substitute', subs: 'substitute', score: 'scorekeeper', scores: 'scorekeeper', rank: 'ranking', ranked: 'ranking', install: 'home', download: 'install', phone: 'install', rain: 'rain', late: 'spond', invite: 'spond' };
   const keys = words.filter(w => !stop.has(w) && w.length > 1).flatMap(w => syn[w] ? [w, syn[w]] : [w]);
   const scored = guide.map(p => { const t = p.toLowerCase(); return { p, s: keys.reduce((n, k) => n + (t.includes(k) ? 1 : 0), 0) }; }).sort((a, b) => b.s - a.s);
-  return scored[0] && scored[0].s ? scored.filter(x => x.s === scored[0].s).slice(0, 2).map(x => x.p).join('\n\n') : 'I couldn’t find that in the club guide. Text Brad at 215-768-7632 and he’ll help.';
+  return scored[0] && scored[0].s ? scored.filter(x => x.s === scored[0].s).slice(0, 2).map(x => x.p).join('\n\n') : fillClub('I couldn’t find that in the club guide. Text {{ADMIN}} at {{PHONE}} for help.', readState(), null);
 }
 async function askClaude(q) {
   const r = await fetch('https://api.anthropic.com/v1/messages', {
     method: 'POST',
     headers: { 'content-type': 'application/json', 'x-api-key': process.env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
     body: JSON.stringify({ model: process.env.ASK_MODEL || 'claude-haiku-5-5', max_tokens: 400,
-      system: 'You answer questions from players in the Addison Reserve Monday and Friday 8:30 am padel group about their player app, club rules and padel. Use the guide below. Answer in 1-4 short, friendly sentences in plain English. If the guide does not cover it, give a short general padel answer if you are sure, otherwise say to text Brad at 215-768-7632. Never make up club policies, dates or scores.\n\nGUIDE:\n' + guideFor(readState()).join('\n'),
+      system: fillClub('You answer questions from players in the {{CLUB}} Monday and Friday 8:30 am padel group about their player app, club rules and padel. Use the guide below. Answer in 1-4 short, friendly sentences in plain English. If the guide does not cover it, give a short general padel answer if you are sure, otherwise say to text {{ADMINFIRST}} at {{PHONE}}. Never make up club policies, dates or scores.\n\nGUIDE:\n', readState(), null) + guideFor(readState()).join('\n'),
       messages: [{ role: 'user', content: String(q).slice(0, 600) }] })
   });
   if (!r.ok) throw new Error('ask ' + r.status);
@@ -171,6 +186,7 @@ function serveFile(req, res) {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
     const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4' };
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
+    if (path.extname(file) === '.html') { let st = null; try { st = readStateRaw(); } catch {} res.end(fillClub(bytes.toString('utf8'), st, req)); return; }
     res.end(bytes);
   });
 }
@@ -326,7 +342,7 @@ function writePush(p) { const tmp = PUSH + '.tmp'; fs.writeFileSync(tmp, JSON.st
 function vapidAuth(endpoint, p) {
   const pub = unb64u(p.publicKey), aud = new URL(endpoint).origin;
   const key = crypto.createPrivateKey({ key: { kty: 'EC', crv: 'P-256', x: b64u(pub.subarray(1, 33)), y: b64u(pub.subarray(33, 65)), d: p.privateKey }, format: 'jwk' });
-  const head = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' })), body = b64u(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: 'https://ar-padel.onrender.com' }));
+  const head = b64u(JSON.stringify({ typ: 'JWT', alg: 'ES256' })), body = b64u(JSON.stringify({ aud, exp: Math.floor(Date.now() / 1000) + 12 * 3600, sub: process.env.PUSH_CONTACT || 'mailto:support@example.com' }));
   const sig = crypto.sign('sha256', Buffer.from(head + '.' + body), { key, dsaEncoding: 'ieee-p1363' });
   return `vapid t=${head}.${body}.${b64u(sig)}, k=${p.publicKey}`;
 }
@@ -354,6 +370,7 @@ function sendPush(sub, msg, p) {
   });
 }
 async function pushAll(msg) {
+  try { const st = readStateRaw(); msg = { ...msg, title: fillClub(msg.title || '', st, null), body: fillClub(msg.body || '', st, null) }; } catch {}
   const p = readPush(); if (!p.subs.length) return 0;
   const codes = await Promise.all(p.subs.map(s => sendPush(s, msg, p)));
   const gone = new Set(p.subs.filter((s, i) => codes[i] === 404 || codes[i] === 410).map(s => s.endpoint));
@@ -380,8 +397,8 @@ function dayGuard(s) { const t = localDate(); if (s.planned && s.planned.playedD
 function dropPub(s, sid) { if (!sid) return; setPubList(s, pubList(s).filter(e => e.scheduleId !== sid)); if (s.published && s.published.scheduleId === sid) s.published = pubList(s).find(e => e.scheduleId === s.scheduleId) || null; }
 function lineupMsg(snap) {
   const d = snap.date ? new Date(snap.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'today';
-  if (snap.venue === 'indoor') return { title: 'AR Padel · ☔ rain plan: indoor line-up', body: `${d}: an INDOOR line-up is posted. Open the player app and pick it under Game to see your court.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
-  return { title: 'AR Padel · the line-up is out', body: `${d}: open the player app to see your court, partner and opponents.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
+  if (snap.venue === 'indoor') return { title: '{{CLUB}} Padel · ☔ rain plan: indoor line-up', body: `${d}: an INDOOR line-up is posted. Open the player app and pick it under Game to see your court.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
+  return { title: '{{CLUB}} Padel · the line-up is out', body: `${d}: open the player app to see your court, partner and opponents.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
 }
 // NOTE: the server no longer clears Match Day when it starts or when the admin signs in.
 // Match Day is only cleared when the day is saved to Cumulative Stats.
@@ -393,6 +410,14 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url === '/api/health') return send(res, 200, { app: 'courtwise-padel-matchmaker', build: BUILD });
 
+    if (req.method === 'GET' && url === '/api/club') { const st = readState(); return send(res, 200, { ...clubOf(st), adminPlayerId: Number(st.adminPlayerId) || 0 }); }
+    if (req.method === 'POST' && url === '/api/admin/club') {
+      if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
+      const input = await bodyJson(req, 5000), st = readState(); st.club = clubClean(input);
+      if ('adminPlayerId' in input) { const id = Number(input.adminPlayerId) || 0; st.adminPlayerId = st.roster.some(p => p.id === id) ? id : 0; }
+      writeUpdated(st);
+      return send(res, 200, { ok: true, club: st.club, adminPlayerId: st.adminPlayerId || 0 });
+    }
     if (req.method === 'GET' && url === '/api/state') { const s = readState(); return send(res, 200, isAdmin(req) ? s : publicState(s)); }
 
     // ---------- Player app (read-only) ----------
@@ -419,7 +444,7 @@ const server = http.createServer(async (req, res) => {
       const PL = pubList(s), publishedList = PL.map(e => ({ ...fixNames(trimBench(liveFmt(e))), results: resFor(e), live: !!(s.scheduleId && s.scheduleId === e.scheduleId), rain: e.venue === 'indoor' || PL.some(x => x.date === e.date && x.scheduleId !== e.scheduleId) }));
       const slimTeam = t => (t || []).map(p => (p && p.guest ? { id: p.id, name: p.name, guest: p.guest } : { id: p.id, name: rosterName.get(p.id) || p.name }));
       return send(res, 200, {
-        club: 'Addison Reserve Padel', updatedAt: s.updatedAt, today: localDate(), playerScoring: playerScoringOn(s), adminPlayerId: adminPlayerId(s), published: fixNames(trimBench(liveFmt(pub))), results, live: !!(pub && s.scheduleId && s.scheduleId === pub.scheduleId), publishedList,
+        club: clubOf(s).name + ' Padel', clubInfo: clubOf(s), updatedAt: s.updatedAt, today: localDate(), playerScoring: playerScoringOn(s), adminPlayerId: adminPlayerId(s), published: fixNames(trimBench(liveFmt(pub))), results, live: !!(pub && s.scheduleId && s.scheduleId === pub.scheduleId), publishedList,
         roster: s.roster.map(p => ({ id: p.id, name: p.name })),
         matches: s.cumulativeMatches.map(m => ({ date: m.date, round: m.round, court: m.court, courtNo: m.courtNo || m.court, teams: (m.teams || []).map(slimTeam), subs: m.subs || [], subbedOut: m.subbedOut || [], s1: m.s1, s2: m.s2, gp: Number(m.gp) || 0 }))
       });
@@ -433,10 +458,10 @@ const server = http.createServer(async (req, res) => {
     // Daily set-up report as plain text, for the admin's nightly update. Needs the private report key (REPORT_KEY on Render, or the built-in one).
     if (req.method === 'GET' && url === '/api/setup-report') {
       const key = new URL(req.url, 'http://x').searchParams.get('key') || '';
-      if (key !== (process.env.REPORT_KEY || '25eef275363213f3ecc64c2e')) return send(res, 403, { error: 'Report key required' });
+      if (key !== REPORT_KEY) return send(res, 403, { error: 'Report key required' });
       const r = setupReport(readState()), P = r.players, day = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
       const L = (t, a) => `${t} (${a.length}): ${a.length ? a.map(p => p.name).join(', ') : '—'}`;
-      const txt = [`AR Padel app set-up · ${day}`,
+      const txt = [`{{CLUB}} Padel app set-up · ${day}`,
         `Practice done: ${P.filter(p => p.practiceAt).length} of ${P.length} · App opened: ${P.filter(p => p.liveAt).length} · On home screen: ${P.filter(p => p.homeAt).length} · Alerts on: ${P.filter(p => p.alerts).length}`,
         L('✓ Practice done + app opened', P.filter(p => p.practiceAt && p.liveAt)),
         L('Practice done, app not opened yet', P.filter(p => p.practiceAt && !p.liveAt)),
@@ -464,7 +489,7 @@ const server = http.createServer(async (req, res) => {
     // v74: 👑 who has opened the King of the Hill walk-through (QR code or link) — plain text, same private report key
     if (req.method === 'GET' && url === '/api/koth-report') {
       const key = new URL(req.url, 'http://x').searchParams.get('key') || '';
-      if (key !== (process.env.REPORT_KEY || '25eef275363213f3ecc64c2e')) return send(res, 403, { error: 'Report key required' });
+      if (key !== REPORT_KEY) return send(res, 403, { error: 'Report key required' });
       const st = readState(), d = readSetup(), name = new Map(st.roster.map(p => [p.id, p.name])), by = new Map(); let unnamed = 0;
       const fmt = ms => new Date(ms).toLocaleString('en-US', { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'America/New_York' });
       for (const x of Object.values(d.devs)) { if (!x.kothAt) continue; if (!x.pid || !name.has(x.pid)) { unnamed++; continue; }
@@ -496,7 +521,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url === '/api/admin/push-test') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
-      const n = await pushAll({ title: 'AR Padel · test alert', body: 'Match-day alerts are working on this phone.', url: '/player.html', tag: 'test' });
+      const n = await pushAll({ title: '{{CLUB}} Padel · test alert', body: 'Match-day alerts are working on this phone.', url: '/player.html', tag: 'test' });
       return send(res, 200, { ok: true, sent: n, phones: readPush().subs.length });
     }
     if (req.method === 'POST' && url === '/api/admin/publish') {
@@ -525,13 +550,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/api/admin/backup') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const s = readState();
-      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="AR-Padel-backup-${localDate()}.json"` });
-      return res.end(JSON.stringify({ kind: 'ar-padel-backup', version: 1, exportedAt: now(), data: s }, null, 2));
+      res.writeHead(200, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Disposition': `attachment; filename="Padel-backup-${localDate()}.json"` });
+      return res.end(JSON.stringify({ kind: 'padel-backup', version: 1, exportedAt: now(), data: s }, null, 2));
     }
     if (req.method === 'POST' && url === '/api/admin/restore') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
-      const input = await bodyJson(req, 20000000), incoming = input && input.kind === 'ar-padel-backup' ? input.data : null;
-      if (!incoming) return send(res, 400, { error: 'That file is not an Addison Reserve Padel backup.' });
+      const input = await bodyJson(req, 20000000), incoming = input && (input.kind === 'padel-backup' || input.kind === 'ar-padel-backup') ? input.data : null;
+      if (!incoming) return send(res, 400, { error: 'That file is not a padel app backup.' });
       let next; try { next = normalize(JSON.parse(JSON.stringify(incoming))); } catch { return send(res, 400, { error: 'The backup file is damaged or incomplete.' }); }
       const current = readState(), stamp = now().replace(/[:.]/g, '-');
       fs.writeFileSync(path.join(DATA_DIR, `padel-data.before-restore-${stamp}.json`), JSON.stringify(current, null, 2));
@@ -687,12 +712,12 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url === '/api/player/score') {
       const input = await bodyJson(req, 20000), round = Number(input.round), court = Number(input.court), playerId = Number(input.playerId), s = readState(), pub = pubList(s).find(e => e.scheduleId === s.scheduleId) || s.published;
       if (pub && pub.scheduleId === s.scheduleId && String(pub.date) > localDate()) return send(res, 403, { error: 'Scoring for this day opens on the day of the match.' });
-      if (input.scheduleId && input.scheduleId !== s.scheduleId) return send(res, 409, { error: 'This isn’t the line-up being played today (rain plan). Pick the other one under Game, or text Brad.' });
-      if (!pub || !s.scheduleId || pub.scheduleId !== s.scheduleId) return send(res, 409, { error: 'Scores for this line-up can no longer be entered here (the day may already be saved, or the line-up changed). Text Brad.' });
+      if (input.scheduleId && input.scheduleId !== s.scheduleId) return send(res, 409, { error: 'This isn’t the line-up being played today (rain plan). Pick the other one under Game, or text {{ADMINFIRST}}.' });
+      if (!pub || !s.scheduleId || pub.scheduleId !== s.scheduleId) return send(res, 409, { error: 'Scores for this line-up can no longer be entered here (the day may already be saved, or the line-up changed). Text {{ADMINFIRST}}.' });
       const pr = (pub.schedule || []).find(r => Number(r.round) === round), pm = pr && (pr.matches || []).find(m => Number(m.court) === court);
       if (!pm) return send(res, 404, { error: 'That match was not found.' });
-      const asAdmin = isAdmin(req);   // Brad's own player app, signed in with the admin PIN: any court, any order
-      if (!asAdmin && !playerScoringOn(s)) return send(res, 403, { error: 'Scores go on the paper score sheet right now. Brad enters them in the app.' });
+      const asAdmin = isAdmin(req);   // {{ADMINFIRST}}'s own player app, signed in with the admin PIN: any court, any order
+      if (!asAdmin && !playerScoringOn(s)) return send(res, 403, { error: 'Scores go on the paper score sheet right now. {{ADMINFIRST}} enters them in the app.' });
       if (!asAdmin && (!pm.scorekeeper || Number(pm.scorekeeper.id) !== playerId)) return send(res, 403, { error: 'Only this court’s scorekeeper can enter the score.' });
       const match = findMatch(s, round, court);
       if (!match) return send(res, 404, { error: 'That match was not found.' });
@@ -900,7 +925,7 @@ const server = http.createServer(async (req, res) => {
   } catch (e) { console.error('Repair 25 failed:', e.message); }
 })();
 server.listen(PORT, '0.0.0.0', () => {
-  console.log(`Addison Reserve Padel ${BUILD} is running on port ${PORT}`);
+  console.log(`Padel club app ${BUILD} is running on port ${PORT}`);
   console.log(`Desktop: http://localhost:${PORT}`);
   if (process.env.NODE_ENV !== 'production') console.log('Local admin PIN: ' + ADMIN_PIN);
 });
