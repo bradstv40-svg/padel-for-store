@@ -91,12 +91,24 @@ function clubClean(c) {
     groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
     venueName: clubText(c.venueName, 60), city: clubText(c.city, 60), zip: String(c.zip == null ? '' : c.zip).replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 10),
     setupDone: c.setupDone === true, hasLogo: c.hasLogo === true,
-    decider: ['golden', 'noad', 'rally', 'tiebreak'].includes(c.decider) ? c.decider : '', by2: c.by2 === true || c.by2 === false ? c.by2 : null, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+    decider: ['golden', 'noad', 'rally', 'tiebreak'].includes(c.decider) ? c.decider : '', by2: c.by2 === true || c.by2 === false ? c.by2 : null,
+    sports: (Array.isArray(c.sports) ? c.sports : []).filter(k => SPORTS[k]).filter((k, i, a) => a.indexOf(k) === i),
+    rules: c.rules && typeof c.rules === 'object' ? Object.fromEntries(Object.entries(c.rules).filter(([k]) => SPORTS[k]).map(([k, v]) => [k, { decider: ['golden', 'noad', 'rally', 'tiebreak'].includes(v && v.decider) ? v.decider : '', by2: v && (v.by2 === true || v.by2 === false) ? v.by2 : null }])) : {}, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
+// Plans: the price goes up with each extra sport a group adds. Change the prices here.
+const PLANS = [
+  { sports: 1, name: 'One sport',    price: '$4.99 / month' },
+  { sports: 2, name: 'Two sports',   price: '$7.99 / month' },
+  { sports: 3, name: 'Three sports', price: '$9.99 / month' },
+  { sports: 4, name: 'All sports',   price: '$11.99 / month' }
+];
+const planFor = n => PLANS[Math.max(0, Math.min(PLANS.length, n || 1) - 1)];
+const sportFile = k => path.join(DATA_DIR, `sport-${k}.json`);
 const DECIDERS = { golden: ['Golden Point', 'GP'], noad: ['no-ad point', 'NA'], rally: ['deciding rally', 'DR'], tiebreak: ['tiebreak point', 'TB'] };
 const SPORT_DECIDER = { padel: 'golden', pickleball: 'rally', tennis: 'noad', platform: 'noad' };
 const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport], dk = c.decider || SPORT_DECIDER[c.sport], by2 = c.by2 == null ? sp.winBy === 2 : c.by2;
-  return { ...c, sportName: sp.name, scoring: sp.scoring, unit: sp.scoring === 'points' ? 'points' : 'games', target: sp.target, winBy: by2 ? 2 : 1, deciderKey: dk, deciderName: DECIDERS[dk][0], deciderShort: DECIDERS[dk][1], deciding: DECIDERS[dk][0] }; };
+  const sports = c.setupDone ? (c.sports.includes(c.sport) ? c.sports : [c.sport, ...c.sports]) : c.sports;
+  return { ...c, sports, plan: planFor(sports.length), allPlans: PLANS, sportNames: Object.fromEntries(Object.keys(SPORTS).map(k => [k, SPORTS[k].name])), sportName: sp.name, scoring: sp.scoring, unit: sp.scoring === 'points' ? 'points' : 'games', target: sp.target, winBy: by2 ? 2 : 1, deciderKey: dk, deciderName: DECIDERS[dk][0], deciderShort: DECIDERS[dk][1], deciding: DECIDERS[dk][0] }; };
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
 // store version: each sport has its own color. Padel keeps the original greens; other sports swap them for their own palette.
 let SPORT_PALETTES = {};
@@ -464,6 +476,41 @@ const server = http.createServer(async (req, res) => {
       if (!fs.existsSync(lf)) { res.writeHead(404, { 'Cache-Control': 'no-store' }); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(lf));
     }
+    // store version: a group can play several sports. Each sport keeps its own players, matches and stats;
+    // the group's name, logo, organizer and location are shared. Switching saves one sport and opens the other.
+    if (req.method === 'POST' && ['/api/admin/sports/add', '/api/admin/sports/switch', '/api/admin/sports/remove'].includes(url)) {
+      if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
+      const q = await bodyJson(req, 2000), st = readState(), c = clubOf(st), to = String(q.sport || '');
+      if (!SPORTS[to]) return send(res, 400, { error: 'Pick a sport.' });
+      const gameData = s => { const g = JSON.parse(JSON.stringify(s)); delete g.club; delete g.joinRequests; return g; };
+      const rules = { ...(st.club.rules || {}), [c.sport]: { decider: st.club.decider || '', by2: st.club.by2 == null ? null : st.club.by2 } };
+      if (url.endsWith('remove')) {
+        if (to === c.sport) return send(res, 400, { error: 'Switch to another sport before removing this one.' });
+        const stamp = now().replace(/[:.]/g, '-');
+        try { if (fs.existsSync(sportFile(to))) fs.renameSync(sportFile(to), path.join(DATA_DIR, `sport-${to}.removed-${stamp}.json`)); } catch {}
+        st.club = clubClean({ ...st.club, sports: c.sports.filter(k => k !== to), rules });
+        writeUpdated(st); return send(res, 200, { ok: true, club: clubOf(st) });
+      }
+      if (to === c.sport) return send(res, 200, { ok: true, club: c });
+      const adding = url.endsWith('add');
+      if (adding && c.sports.includes(to)) return send(res, 400, { error: 'That sport is already in your list.' });
+      if (!adding && !c.sports.includes(to)) return send(res, 400, { error: 'Add that sport first.' });
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(sportFile(c.sport), JSON.stringify(gameData(st), null, 2));   // keep the sport we're leaving
+      let next = null;
+      if (!adding) { try { next = JSON.parse(fs.readFileSync(sportFile(to), 'utf8')); } catch {} }
+      if (!next) {
+        next = initialState();
+        if (adding && q.copyPlayers) next.roster = st.roster.map(p => ({ id: p.id, name: p.name, phone: p.phone, email: p.email, contact: p.contact, age: p.age, playerCode: p.playerCode, tier: '', rating: 0, invited: 0, attended: 0, available: true }));
+        const sp = SPORTS[to]; next.games = sp.target; next.matchFormat = 'race';
+        next.courts = st.courts; next.matchMins = st.matchMins; next.venue = st.venue; next.playerScoring = st.playerScoring;
+      }
+      const r = rules[to] || { decider: '', by2: null };
+      next.club = clubClean({ ...st.club, sport: to, sports: adding ? [...c.sports, to] : c.sports, rules, decider: r.decider, by2: r.by2 });
+      next.joinRequests = st.joinRequests || [];
+      const ns = normalize(next); writeUpdated(ns);
+      return send(res, 200, { ok: true, club: clubOf(ns) });
+    }
     // store version (testing): start over as a brand-new group — a backup is written first
     if (req.method === 'POST' && url === '/api/admin/start-over') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
@@ -473,6 +520,7 @@ const server = http.createServer(async (req, res) => {
       fs.mkdirSync(DATA_DIR, { recursive: true });
       fs.writeFileSync(path.join(DATA_DIR, `padel-data.before-start-over-${stamp}.json`), JSON.stringify(old, null, 2));
       try { fs.unlinkSync(path.join(DATA_DIR, 'club-logo.png')); } catch {}
+      for (const k of Object.keys(SPORTS)) { try { if (fs.existsSync(sportFile(k))) fs.renameSync(sportFile(k), path.join(DATA_DIR, `sport-${k}.before-start-over-${stamp}.json`)); } catch {} }
       const fresh = normalize(initialState()); fresh.club = clubClean({}); fresh.joinRequests = [];
       writeUpdated(fresh);
       return send(res, 200, { ok: true, backup: `padel-data.before-start-over-${stamp}.json` });
@@ -524,7 +572,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url === '/api/admin/club') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const input = await bodyJson(req, 5000), st = readState(), prev = clubClean(st.club);
-      st.club = clubClean({ ...prev, ...input, hasLogo: prev.hasLogo });
+      const keepSport = prev.setupDone && input.sport && input.sport !== prev.sport ? prev.sport : null;   // after setup, sports are added/switched in Your sports
+      st.club = clubClean({ ...prev, ...input, hasLogo: prev.hasLogo, sports: prev.sports, rules: prev.rules, ...(keepSport ? { sport: keepSport } : {}) });
+      if (!prev.setupDone && st.club.setupDone) st.club = clubClean({ ...st.club, sports: [st.club.sport] });
       // the ZIP code decides where the weather comes from (looked up once, when it changes)
       // a new sport (or first setup) starts on that sport's usual game: padel/tennis 1st to 6 games, pickleball game to 11
       if (st.club.sport !== prev.sport || (st.club.setupDone && !prev.setupDone)) {

@@ -1,6 +1,14 @@
 // Courtwise store version: shows each sport's own words on every screen, score sheet and printout.
 // The pages are written with padel words ("games", "Golden Point"). For other sports, or when the organizer
 // picks a different way to settle ties, this swaps the words in the text people read (never in the code).
+// Store version: no voice. Instructions, tours and the welcome play silently with on-screen text.
+(function () {
+  document.addEventListener('play', function (e) { var t = e.target; if (t && (t.tagName === 'AUDIO' || t.tagName === 'VIDEO')) { t.muted = true; t.volume = 0; } }, true);
+  try { if (window.speechSynthesis) { window.speechSynthesis.speak = function () {}; } } catch (e) {}
+  var css = document.createElement('style');
+  css.textContent = '[data-rv],#snd,.sndbtn,#tapVoice,.rvbtn{display:none!important}';
+  (document.head || document.documentElement).appendChild(css);
+})();
 (function () {
   var W = window.CWW || {};
   var key = String(W.key || ''); if (!key || key.indexOf('{{') === 0) return;
