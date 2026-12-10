@@ -27,7 +27,7 @@ function saveAuth(password, recovery) {
   fs.writeFileSync(AUTH_FILE(), JSON.stringify({ salt, hash: hashPw(password, salt), rsalt, rhash: hashPw(recovery.replace(/[^A-Z0-9]/gi, '').toUpperCase(), rsalt), at: new Date().toISOString() }));
 }
 function adminPassOK(pw) { const a = readAuth(); if (a && a.hash) return sameHash(hashPw(pw, a.salt), a.hash); return String(pw) === ADMIN_PIN; }
-const pwProblem = (p1, p2) => String(p1 || '').length < 6 ? 'Use at least 6 characters.' : String(p1) !== String(p2) ? 'The two passwords don’t match — type the same password twice.' : '';
+const pwProblem = (p1, p2) => String(p1 || '').length < 4 ? 'Use at least 4 characters (a 4-digit PIN is fine).' : String(p1) !== String(p2) ? 'The two passwords don’t match — type the same password twice.' : '';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const rosterSeed = [];   // a new club starts with an empty roster; the admin adds players
@@ -779,6 +779,7 @@ const server = http.createServer(async (req, res) => {
       }
       pinFails.delete(ip);
       const recovery = newRecovery(); saveAuth(String(q.password), recovery);
+      if (url.endsWith('create')) { const st = readState(); st.club = clubClean({ ...st.club, setupDone: false }); writeUpdated(st); }   // new admin → setup questions once
       sessions.clear(); const token = crypto.randomBytes(24).toString('hex'); sessions.add(token); saveSessions();   // everyone else is signed out
       return send(res, 200, { token, recovery });
     }
