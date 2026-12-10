@@ -81,6 +81,7 @@
 <section id="rosterView" class="card hidden"><div class="head"><h2>Roster</h2><div class="tools"><button id="toggleRosterDetails" class="btn secondary" aria-expanded="false">Show attendance</button><button id="addPlayer" class="btn secondary">+ Add player</button><button id="editRoster" class="btn secondary hidden">Edit roster</button><button id="saveRoster" class="btn">Save roster</button></div></div><div id="rosterSaved" class="saved-notice" role="status" aria-live="polite"></div><details id="clubBox" class="adv" style="margin:0 0 14px"><summary>🏟 Club settings <b class="advarr">▾</b><span class="tag" id="clubTag">your sport, club name, organizer and phone</span></summary><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;padding:12px 0">
 <label>Sport<br><select id="clubSport" style="width:100%"><option value="padel">Padel</option><option value="pickleball">Pickleball</option><option value="tennis">Tennis doubles</option><option value="platform">Platform tennis</option></select></label>
 <label>Club name<br><input id="clubName" maxlength="60" placeholder="e.g. Palm Grove" style="width:100%"></label>
+<label>When you play<br><input id="clubSched" maxlength="40" placeholder="e.g. Mon &amp; Fri · 8:30 am" style="width:100%"></label>
 <label>Organizer’s name<br><input id="clubAdmin" maxlength="60" placeholder="e.g. Pat Smith" style="width:100%"></label>
 <label>Organizer’s phone (for texts)<br><input id="clubPhone" maxlength="30" inputmode="tel" placeholder="e.g. 555-123-4567" style="width:100%"></label>
 <label>Organizer on the roster<br><select id="clubMe" style="width:100%"></select></label>
@@ -2916,12 +2917,12 @@ $('#pushTestBtn').onclick=async()=>{const b=$('#pushTestBtn');b.disabled=true;b.
 
 // ---------- Store version: club settings (name, organizer, phone, weather location) ----------
 async function clubLoad(){try{const c=await api('/api/club');const v=(id,x)=>{const e=document.getElementById(id);if(e)e.value=x==null?'':x};
-  v('clubSport',c.sport||'padel');v('clubName',c.name==='My Club'?'':c.name);v('clubAdmin',c.admin==='the organizer'?'':c.admin);v('clubPhone',c.phone);v('clubLat',c.lat);v('clubLon',c.lon);
+  v('clubSport',c.sport||'padel');v('clubName',c.name==='My Club'?'':c.name);v('clubSched',c.schedule==='Match day'?'':c.schedule);v('clubAdmin',c.admin==='the organizer'?'':c.admin);v('clubPhone',c.phone);v('clubLat',c.lat);v('clubLon',c.lon);
   const sel=document.getElementById('clubMe');if(sel){const ro=(state&&state.roster)||[];sel.innerHTML='<option value="0">— not on the roster —</option>'+ro.map(p=>`<option value="${p.id}">${String(p.name).replace(/[<&]/g,'')}</option>`).join('');sel.value=String(c.adminPlayerId||0)}
   const t=document.getElementById('clubTag');if(t)t.textContent=c.name==='My Club'?'set your club’s name and sport first':c.name+' · '+(c.sportName||'Padel');
   const box=document.getElementById('clubBox');if(box&&c.name==='My Club')box.open=true}catch(e){}}
 document.getElementById('clubSave')&&document.getElementById('clubSave').addEventListener('click',async()=>{const g=id=>(document.getElementById(id)||{}).value||'',m=document.getElementById('clubMsg');
-  try{await api('/api/admin/club',{method:'POST',admin:true,body:JSON.stringify({sport:g('clubSport'),name:g('clubName'),admin:g('clubAdmin'),phone:g('clubPhone'),lat:g('clubLat'),lon:g('clubLon'),adminPlayerId:Number(g('clubMe'))||0})});
+  try{await api('/api/admin/club',{method:'POST',admin:true,body:JSON.stringify({sport:g('clubSport'),name:g('clubName'),schedule:g('clubSched'),admin:g('clubAdmin'),phone:g('clubPhone'),lat:g('clubLat'),lon:g('clubLon'),adminPlayerId:Number(g('clubMe'))||0})});
     m.textContent='✓ Saved — reloading so every page shows the new name…';setTimeout(()=>location.reload(),900)}catch(e){m.textContent='Not saved: '+e.message}});
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-view="roster"]');if(b)setTimeout(clubLoad,50)});
 setTimeout(clubLoad,1500);

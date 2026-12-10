@@ -84,13 +84,21 @@ const SPORTS = {   // store version: sports the app supports (2-on-2 court sport
 function clubClean(c) {
   c = c && typeof c === 'object' ? c : {};
   const num = (v, lim) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && Math.abs(n) <= lim ? n : ''; };
-  return { sport: SPORTS[c.sport] ? c.sport : 'padel', name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+  return { sport: SPORTS[c.sport] ? c.sport : 'padel', name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', schedule: clubText(c.schedule, 40) || 'Match day', phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
 const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; return { ...c, sportName: sp.name, scoring: sp.scoring, target: sp.target, winBy: sp.winBy, deciding: sp.deciding }; };
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
+// store version: each sport has its own color. Padel keeps the original greens; other sports swap them for their own palette.
+let SPORT_PALETTES = {};
+try { SPORT_PALETTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'icons', 'palettes.json'), 'utf8')); } catch {}
+function sportColors(text, s) {
+  const pal = SPORT_PALETTES[clubOf(s).sport];
+  if (!pal) return text;
+  return String(text).replace(/#(155d49|17604a|13573f|153f30|1f7a4d|3fb67a|1d3327|eaf6ef|bfe3cc|dfe8e3|f4f7f3|d9ef9d)/gi, m => pal[m.toLowerCase()] || m);
+}
 function fillClub(text, s, req) {
   const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
-  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
 }
 
 function publicState(state) {
@@ -168,6 +176,9 @@ function serveFile(req, res) {
   if (url.pathname === '/tour') { res.writeHead(301, { Location: '/tour/' }); res.end(); return; }
   if (url.pathname === '/get') file = '/get.html';
   else if (file.endsWith('/')) file += 'index.html';
+  // store version: each sport has its own icon (icons/<sport>/...); padel uses the files in the main folder
+  const iconM = /^\/(icon(?:-180|-192|-512|-maskable-512)?\.(?:png|svg)|opening\.jpg)$/.exec(file);
+  if (iconM) { try { const sp = clubOf(readStateRaw()).sport; if (sp !== 'padel') file = '/icons/' + sp + '/' + iconM[1]; } catch {} }
   file = path.resolve(ROOT, '.' + decodeURIComponent(file));
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
   const types0 = { '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };
@@ -192,7 +203,7 @@ function serveFile(req, res) {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
     const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4' };
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    if (['.html', '.json', '.webmanifest'].includes(path.extname(file))) { let st = null; try { st = readStateRaw(); } catch {} res.end(fillClub(bytes.toString('utf8'), st, req)); return; }
+    if (['.html', '.json', '.webmanifest'].includes(path.extname(file))) { let st = null; try { st = readStateRaw(); } catch {} res.end(sportColors(fillClub(bytes.toString('utf8'), st, req), st)); return; }
     res.end(bytes);
   });
 }
