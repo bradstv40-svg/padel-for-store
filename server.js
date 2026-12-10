@@ -27,7 +27,7 @@ function saveAuth(password, recovery) {
   fs.writeFileSync(AUTH_FILE(), JSON.stringify({ salt, hash: hashPw(password, salt), rsalt, rhash: hashPw(recovery.replace(/[^A-Z0-9]/gi, '').toUpperCase(), rsalt), at: new Date().toISOString() }));
 }
 function adminPassOK(pw) { const a = readAuth(); if (a && a.hash) return sameHash(hashPw(pw, a.salt), a.hash); return String(pw) === ADMIN_PIN; }
-const pwProblem = (p1, p2) => String(p1 || '').length < 4 ? 'Use at least 4 characters (a 4-digit PIN is fine).' : String(p1) !== String(p2) ? 'The two passwords don’t match — type the same password twice.' : '';
+const pwProblem = (p1, p2) => !/^[A-Za-z0-9]{4,}$/.test(String(p1 || '')) ? 'Use at least 4 letters or numbers (for example 1234, golf or ace7). No spaces or symbols.' : String(p1) !== String(p2) ? 'The two passwords don’t match — type the same password twice.' : '';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const rosterSeed = [];   // a new club starts with an empty roster; the admin adds players
@@ -143,7 +143,7 @@ async function zipLookup(zip) {
 }
 function fillClub(text, s, req) {
   const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
-  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|SPORTKEY|DECIDERSHORT|DECIDER|UNIT|BY2|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, SPORTKEY: c.sport, DECIDER: c.deciderName, DECIDERSHORT: c.deciderShort, UNIT: c.unit, BY2: c.winBy === 2 ? '1' : '', LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|NEWCSS|SETCSS|SPORTKEY|DECIDERSHORT|DECIDER|UNIT|BY2|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, SPORTKEY: c.sport, DECIDER: c.deciderName, DECIDERSHORT: c.deciderShort, UNIT: c.unit, BY2: c.winBy === 2 ? '1' : '', LOGOCSS: c.hasLogo ? '' : 'display:none', NEWCSS: c.setupDone ? 'display:none' : '', SETCSS: c.setupDone ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
 }
 
 function publicState(state) {
@@ -537,6 +537,8 @@ const server = http.createServer(async (req, res) => {
       for (const k of Object.keys(SPORTS)) { try { if (fs.existsSync(sportFile(k))) fs.renameSync(sportFile(k), path.join(DATA_DIR, `sport-${k}.before-start-over-${stamp}.json`)); } catch {} }
       const fresh = normalize(initialState()); fresh.club = clubClean({}); fresh.joinRequests = [];
       writeUpdated(fresh);
+      try { if (fs.existsSync(AUTH_FILE())) fs.renameSync(AUTH_FILE(), path.join(DATA_DIR, `auth.before-start-over-${stamp}.json`)); } catch {}
+      sessions.clear(); playerSessions.clear(); saveSessions();
       return send(res, 200, { ok: true, backup: `padel-data.before-start-over-${stamp}.json` });
     }
     if (req.method === 'POST' && url === '/api/admin/logo') {
