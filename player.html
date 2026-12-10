@@ -151,7 +151,7 @@ th[data-sort]{cursor:pointer;user-select:none}th.on{color:var(--green)}th.l,td.l
 .obphone{display:none}@media (min-width:900px){#onboard .ob-welcome .obphone{display:flex;align-items:center;gap:14px;margin:18px 0 4px}.obphone img{width:min(220px,14vw);aspect-ratio:540/1087;object-fit:cover;object-position:top;border:6px solid #000;border-radius:20px;box-shadow:0 10px 30px #0008;background:#fff}.obphone span{font-size:14px;color:#d8d2c6;max-width:15em}}
 body.noscore .kon{display:none!important}body:not(.noscore) .koff{display:none!important}.kno{display:inline-block;background:#6b4a12;color:#fff;font-weight:800;font-size:11px;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
 .pgroup{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:12px;font-weight:800;font-size:14px}.pgroup img{height:30px;max-width:90px;object-fit:contain;border-radius:6px}@media(max-width:420px){.pgroup span{display:none}}
-</style></head><body><main class="wrap">
+</style><script>window.CWW={unit:"{{UNIT}}",dec:"{{DECIDER}}",decs:"{{DECIDERSHORT}}",sport:"{{SPORT}}",key:"{{SPORTKEY}}"}</script><script src="/sportwords.js"></script></head><body><main class="wrap">
 <header><img src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{SPORTUP}}</span></div><div class="pgroup" style="{{GROUPCSS}}"><img src="/club-logo.png" alt="" style="{{LOGOCSS}}" onerror="this.style.display='none'"><span>{{CLUB}}</span></div><div class="updated"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div></header>
 <div class="install hidden" id="install"><img src="/icon-180.png" alt=""><div><b>Get the {{CLUB}} {{SPORT}} app</b><span id="installText"></span></div><button class="go hidden" id="installBtn" type="button">Install</button><button class="x" id="installX" type="button" aria-label="Dismiss">✕</button></div>
 <div class="me"><label for="me">Player</label><select id="me"><option value="">— pick your name —</option></select></div>
@@ -324,6 +324,7 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-tourstart]'))tr
 let rulesBuilt=false;
 function renderRulebook(){
   if(rulesBuilt)return;rulesBuilt=true;
+  if(('{{SPORTKEY}}'.indexOf('{{')!==0)&&'{{SPORTKEY}}'!=='padel'){$('#rulebook').innerHTML=`<div class="rulebtns sticky2"><a class="rbtn" href="/rules.html?print=1" target="_blank">🖨 Print the rules</a><a class="rbtn" href="/howto.html?show=player" target="_blank">📋 How to use the app</a></div><div class="card pushcard" id="pushCard"></div><iframe src="/rules.html?embed=1" title="Rules" style="width:100%;height:78vh;border:0;border-radius:14px;background:#fff"></iframe>`;try{renderPushUI()}catch(e){}return}
   const src=$('#rulesPage .rpwrap'),parts=[...src.children].filter(n=>n.classList.contains('card')).map(n=>n.outerHTML).join('');
   $('#rulebook').innerHTML=`<div class="rulebtns sticky2"><button type="button" class="rbtn" data-jump="arRules">📋 Court Rules</button><button type="button" class="rbtn" data-jump="pplRules">📘 Official PPL Rulebook</button><a class="rbtn" href="/how.html">⚙ How it works</a></div>
   <div class="card pushcard" id="pushCard"></div><div class="ask card" id="askCard"><h2>💬 Ask a question</h2><p class="muted small">About the app, our club rules or padel — you’ll get an answer right away.</p><form id="askForm"><textarea id="askQ" rows="2" placeholder="e.g. What happens if our match is tied 3–3?" aria-label="Your question"></textarea><button type="submit" class="ksave">Ask</button></form><div id="askA" class="askA hidden" role="status"></div></div>
@@ -610,7 +611,8 @@ const TOT=()=>Number(data.published.setsPerMatch)||6;
 // v41: from Mon Nov 23, 2026 a match is FIRST TO 6 GAMES. Time called before a team reaches 6 → one Golden Point decides the match.
 const RACE_FROM='2026-11-23';function RACE(pub){if(!pub)return false;if(typeof pub.race==='boolean')return pub.race;return String(pub.date||'')>=RACE_FROM}   // v46: the admin's pick (pub.race) wins; old line-ups without it go by date
 const KRACE=()=>RACE(data&&data.published);
-const BY2='{{SPORTKEY}}'==='pickleball';   // store: pickleball games are won by 2 (a loser on 10 → 12–10)
+const BY2='{{BY2}}'==='1';
+const BYSPORT=('{{SPORTKEY}}'.indexOf('{{')===0)?'padel':'{{SPORTKEY}}';   // store: pickleball games are won by 2 (a loser on 10 → 12–10)
 function kScore(d){const tot=TOT();
   if(KRACE()){   // first to 6: winners have 6, tap the losers' games. Time called: both under 6, Golden Point winner wins.
     if(d.timed){if(d.s1===''||d.s2==='')return null;const a=Number(d.s1),b=Number(d.s2);if(a>=tot||b>=tot)return {err:`A team with ${tot} games already won — turn off “Time called”.`};if(a!==b)return {s1:a,s2:b,gp:0,w:a>b?1:2};if(!d.win)return {err:'Level — tap who won the match Golden Point.'};return {s1:a,s2:b,gp:d.win,w:d.win}}

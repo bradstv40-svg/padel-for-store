@@ -90,9 +90,13 @@ function clubClean(c) {
     sessionMins: Math.min(300, Math.max(0, Math.round(Number(c.sessionMins) || 0))),
     groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
     venueName: clubText(c.venueName, 60), city: clubText(c.city, 60), zip: String(c.zip == null ? '' : c.zip).replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 10),
-    setupDone: c.setupDone === true, hasLogo: c.hasLogo === true, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+    setupDone: c.setupDone === true, hasLogo: c.hasLogo === true,
+    decider: ['golden', 'noad', 'rally', 'tiebreak'].includes(c.decider) ? c.decider : '', by2: c.by2 === true || c.by2 === false ? c.by2 : null, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
-const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; return { ...c, sportName: sp.name, scoring: sp.scoring, target: sp.target, winBy: sp.winBy, deciding: sp.deciding }; };
+const DECIDERS = { golden: ['Golden Point', 'GP'], noad: ['no-ad point', 'NA'], rally: ['deciding rally', 'DR'], tiebreak: ['tiebreak point', 'TB'] };
+const SPORT_DECIDER = { padel: 'golden', pickleball: 'rally', tennis: 'noad', platform: 'noad' };
+const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport], dk = c.decider || SPORT_DECIDER[c.sport], by2 = c.by2 == null ? sp.winBy === 2 : c.by2;
+  return { ...c, sportName: sp.name, scoring: sp.scoring, unit: sp.scoring === 'points' ? 'points' : 'games', target: sp.target, winBy: by2 ? 2 : 1, deciderKey: dk, deciderName: DECIDERS[dk][0], deciderShort: DECIDERS[dk][1], deciding: DECIDERS[dk][0] }; };
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
 // store version: each sport has its own color. Padel keeps the original greens; other sports swap them for their own palette.
 let SPORT_PALETTES = {};
@@ -113,7 +117,7 @@ async function zipLookup(zip) {
 }
 function fillClub(text, s, req) {
   const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
-  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|SPORTKEY|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, SPORTKEY: c.sport, LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|SPORTKEY|DECIDERSHORT|DECIDER|UNIT|BY2|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, SPORTKEY: c.sport, DECIDER: c.deciderName, DECIDERSHORT: c.deciderShort, UNIT: c.unit, BY2: c.winBy === 2 ? '1' : '', LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
 }
 
 function publicState(state) {
@@ -511,7 +515,8 @@ const server = http.createServer(async (req, res) => {
       // the ZIP code decides where the weather comes from (looked up once, when it changes)
       // a new sport (or first setup) starts on that sport's usual game: padel/tennis 1st to 6 games, pickleball game to 11
       if (st.club.sport !== prev.sport || (st.club.setupDone && !prev.setupDone)) {
-        const sp = SPORTS[st.club.sport]; st.games = sp.target; st.koth = false; st.kothMode = null; st.americano = false; st.matchFormat = 'race';
+        const sp = SPORTS[st.club.sport]; st.games = sp.target;
+        if (st.club.sport !== prev.sport) st.club = clubClean({ ...st.club, decider: 'decider' in input ? input.decider : '', by2: 'by2' in input && st.club.sport === input.sport && input.by2 !== undefined ? input.by2 : null }); st.koth = false; st.kothMode = null; st.americano = false; st.matchFormat = 'race';
       }
       if (st.club.zip && (st.club.zip !== prev.zip || st.club.lat === '')) {
         const g = await zipLookup(st.club.zip);

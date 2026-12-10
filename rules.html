@@ -1,0 +1,84 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{SPORT}} rules · {{CLUB}} · Courtwise</title><link rel="icon" href="/icon.svg">
+<style>
+:root{--green:#155d49;--ink:#172b2a;--muted:#6e7e79;--line:#dfe8e3;--paper:#f4f7f3;--pale:#eaf6ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{max-width:820px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header img.mark{width:44px;height:44px;border-radius:10px}
+.brand b{display:block;font-size:16px;letter-spacing:1px}.brand span{font-size:11px;letter-spacing:3px;color:#b8955a;font-weight:800}
+.group{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:800}.group img{height:32px;max-width:90px;object-fit:contain}
+h1{font-size:28px;margin:6px 0 2px}.lead{color:var(--muted);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.bar a,.bar button{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}
+.bar .main{background:var(--green);color:#fff}
+.card{background:#fff;border-radius:16px;padding:18px 20px;margin:0 0 14px;box-shadow:0 8px 24px #153f300d;break-inside:avoid}
+h2{margin:0 0 8px;font-size:19px}h3{margin:12px 0 4px;font-size:15px}ul,ol{margin:4px 0 0;padding-left:20px}li{margin:3px 0}
+.tag{display:inline-block;background:var(--pale);color:var(--green);border-radius:999px;padding:1px 9px;font-size:12px;font-weight:800;margin-left:6px;vertical-align:2px}
+.note{background:#fbf4e2;border:1px solid #e7cf98;border-radius:10px;padding:8px 12px;margin-top:8px;font-size:14px}
+.small{font-size:12px;color:var(--muted)}
+body.embed header,body.embed .bar{display:none}body.embed .wrap{padding:6px 4px}
+@media print{body{background:#fff;font-size:12px}.bar{display:none}.card{box-shadow:none;border:1px solid #ddd;padding:10px 14px;margin:0 0 8px}.wrap{padding:0;max-width:none}h1{font-size:22px}@page{margin:14mm}}
+</style></head><body><main class="wrap">
+<header><img class="mark" src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{SPORTUP}}</span></div><div class="group" style="{{GROUPCSS}}"><img src="/club-logo.png" alt="" style="{{LOGOCSS}}" onerror="this.style.display='none'"><span>{{CLUB}}</span></div></header>
+<h1 id="title">{{SPORT}} rules</h1><p class="lead">How we play at {{CLUB}}: the basics of {{SPORT}}, how each of our games works, and our house rules.</p>
+<div class="bar"><button class="main" type="button" onclick="print()">🖨 Print these rules</button><a id="official" target="_blank" rel="noopener">📘 Official rulebook</a><a href="/howto.html">📋 How to use the app</a></div>
+<div id="body"></div>
+<p class="small">These are short summaries in plain words for friendly group play, not the official rules. When in doubt, the official rulebook decides, and the organizer has the final say on house rules.</p>
+</main><script>
+const SPORT=('{{SPORTKEY}}'.indexOf('{{')===0)?'padel':'{{SPORTKEY}}';
+if(/[?&]embed=1/.test(location.search))document.body.classList.add('embed');
+const OFFICIAL={padel:['https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf','Official FIP Rules of Padel'],
+ pickleball:['https://usapickleball.org/?p=371','Official USA Pickleball Rulebook'],
+ tennis:['https://www.itftennis.com/media/7221/2026-rules-of-tennis-english.pdf','Official ITF Rules of Tennis'],
+ platform:['https://platformtennis.org/home/rules','Official APTA Rules of Platform Tennis']};
+const o=OFFICIAL[SPORT];document.getElementById('official').href=o[0];document.getElementById('official').textContent='📘 '+o[1];
+const card=(h,html,tag)=>`<section class="card"><h2>${h}${tag?`<span class="tag">${tag}</span>`:''}</h2>${html}</section>`;
+const ul=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+const RULES={
+padel:[
+ card('The basics',ul(['Doubles on an enclosed court with glass back walls and mesh side fences.','The ball may bounce once on your side, and may then hit your walls before you return it.','Your shot must cross the net and land in your opponents’ court before it touches any wall or fence.','You may play the ball off your own walls to send it back over the net.'])),
+ card('Serving',ul(['Serve underhand, diagonally, after bouncing the ball behind the service line. Hit it at or below waist height.','The serve must land in the opposite service box. It may then hit the back glass but not the fence.','Two tries per point. A serve that clips the net and lands in is played again.','Partners take turns serving whole games; switch who serves each game in the usual tennis order.'])),
+ card('Scoring',ul(['Points go 15, 30, 40, game, like tennis.','At 40–40 we play a <b>Golden Point</b>: one point decides the game. The receiving team chooses who receives.','Our usual match: first team to 6 games (check the match format in the app).'])),
+ card('Key rules',ul(['You may not touch the net or reach over it to hit the ball (unless your opponents’ shot spins back over).','If the ball hits you or your partner before it bounces, the point is lost.','You may leave the court through an open door to chase a ball, where the court allows it.']))],
+pickleball:[
+ card('The basics',ul(['Doubles on a badminton-sized court with a low net. Only the serving team can win a point (traditional scoring).','<b>Two-bounce rule:</b> the serve must bounce, and the return of serve must bounce. After that you may volley (hit it out of the air) or play it off a bounce.','<b>The kitchen</b> (non-volley zone) is the 7-foot area on each side of the net. You may not volley while standing in it or touching its line, and your momentum may not carry you into it after a volley.','You may step into the kitchen any time to play a ball that has bounced.'])),
+ card('Serving',ul(['Serve underhand (paddle below the wrist at contact) or use a drop serve, from behind the baseline.','Serve diagonally; the serve must clear the kitchen and land in the correct service court. A serve that touches the net and lands in is played (no lets).','One serve attempt per player.','Both partners serve before the serve passes to the other team, except at the very start of the game, when only one partner serves.'])),
+ card('Scoring',ul(['Games to 11, win by 2 (12–10, 13–11 and so on). Some groups play to 15 or 21.','Call the score before every serve: <b>your score – their score – server number (1 or 2)</b>, e.g. “4–2–1”. The first serve of the game is called “0–0–2”.','<b>Rally scoring</b> (games to 21 in the app): every rally wins a point, whoever served.'])),
+ card('Key rules',ul(['A ball touching any line is in, except a serve that lands on the kitchen line, which is a fault.','Each team calls the lines on its own side. If you’re not sure, it’s in.','You may not touch the net or the posts while the ball is in play.']))],
+tennis:[
+ card('The basics',ul(['Doubles: the court includes the doubles alleys once the serve is in play.','The ball may bounce once on your side before you return it, or you may volley it.','A ball touching any line is in.'])),
+ card('Serving',ul(['Serve overhand from behind the baseline, diagonally into the opposite service box. Two tries per point.','A serve that clips the net and lands in is a let: serve again.','Each team takes turns serving games; partners alternate who serves for their team.'])),
+ card('Scoring',ul(['Points go 15, 30, 40, game. At 40–40 (deuce) our group plays a <b>no-ad point</b>: one point decides the game, and the receiving team picks the side.','A set is first team to 6 games (one set in the app). A short set is first to 4; a pro set is first to 8.','In our timed matches there is no tiebreak set; see the house rules for time called.'])),
+ card('Key rules',ul(['Each team calls the lines on its side. If you’re not sure, the ball is in.','You may not touch the net or reach over it to play the ball.','Change ends after the first game and every two games after that (when practical).']))],
+platform:[
+ card('The basics',ul(['Doubles on a raised deck surrounded by tight wire screens. The ball may bounce once on your side and then be played off the screens.','Your shot must land in the opponents’ court before touching their screens. A ball that hits the screens on the fly is out.','The court is smaller than a tennis court and there are no doubles alleys.'])),
+ card('Serving',ul(['One serve only per point: there is no second serve.','Serve from behind the baseline, diagonally into the opposite service box.','A serve that touches the net and lands in is played (check your club’s rule; this follows the current APTA rule).'])),
+ card('Scoring',ul(['Points go 15, 30, 40, game. At 40–40 our group plays a <b>no-ad point</b>: one point decides the game.','A set is first team to 6 games (one set in the app). A short set is first to 4; a pro set is first to 8.'])),
+ card('Key rules',ul(['You may play the ball off your own screens, and it may bounce only once on the deck.','Each team calls the lines on its side. If you’re not sure, it’s in.','You may not touch the net or reach over it.']))]
+};
+const unit=('{{UNIT}}'.indexOf('{{')===0)?(SPORT==='pickleball'?'points':'games'):'{{UNIT}}';
+const BY2=('{{BY2}}'.indexOf('{{')===0)?SPORT==='pickleball':'{{BY2}}'==='1';
+const kothName={padel:'King of the Hill',pickleball:'King of the Court',tennis:'Up & Down the River',platform:'King of the Hill'}[SPORT];
+const mixName=SPORT==='padel'?'Americano':'Round-robin mixer';
+const decide=('{{DECIDER}}'.indexOf('{{')===0)?{padel:'one <b>Golden Point</b>',pickleball:'one <b>deciding rally</b>',tennis:'one <b>no-ad point</b>',platform:'one <b>no-ad point</b>'}[SPORT]:'one <b>{{DECIDER}}</b>';
+const GAMES=[
+ card('Our games: regular matches','<p>The app builds fair courts for each match: it balances levels, mixes partners and opponents over time, and rotates who rests or subs when the numbers aren’t even.</p>'+ul([`Each match is first team to the target in the app (e.g. ${SPORT==='pickleball'?'game to 11, win by 2':'first to 6 games'}).`,'Look up your court, partner and opponents in the player app before each match.','After the match, the scorekeeper (or the organizer) enters the score.']),'Round robin'),
+ card(`Our games: ${kothName}`,'<p>A ladder format. Winners move up a court, losers move down.</p>'+ul(['4 rounds. Round 1 courts are set by the app from everyone’s win record, with the strongest group on Court 1.','After each round the winning team on each court moves up one court, and the losing team moves down one. Court 1 winners stay; the bottom court’s losers stay.','Partners split after each round: one player from the winning team and one from the losing team pair up on the new court (the app shows who goes where).','With extra players, some rest each round; the app plans who rests so everyone plays about the same.',`The winning team on Court 1 in the last round are the ${{padel:'Kings of the Hill',pickleball:'Kings & Queens of the Court',tennis:'champions of the river',platform:'Kings of the Hill'}[SPORT]}.`]),'Ladder'),
+ card(`Our games: ${mixName}`,'<p>A social format: new partners every round.</p>'+ul(['4 rounds, all planned and printed before play starts.','You get a different partner each round, and you play against as many different people as possible.','With extra players, everyone sits out about the same number of times.',`Your total ${unit} won across all rounds decide the day’s order.`]),'Social'),
+];
+const HOUSE=card('House rules',ul([
+ 'Arrive a few minutes early so the first match can start on time. If you can’t make it, tell {{ADMIN}} as early as you can.',
+ `Matches are timed. When time is called, finish the point being played. More ${unit} wins.`,
+ `${unit==='points'?'Games':'Sets'} ${BY2?(unit==='points'?'must be won by 2 points (for example 11–9 or 12–10)':'must be won by 2 games (for example 6–4 or 7–5)'):'end as soon as a team reaches the target (no need to win by 2)'}.`,
+ `If the score is level when time is called, play ${decide} to decide the match. The receiving team chooses who receives.`,
+ 'Call the score clearly and settle disputes in good spirit; if you can’t agree, replay the point.',
+ 'Subs play the full match for the player they replace and the result counts for that player.',
+ 'The organizer has the final say on line-ups, formats and anything these rules don’t cover.'
+]),'{{CLUB}}');
+const IFS=card('When things don’t go to plan',`<p>What we do, and how the organizer sets it up in the app.</p>
+<h3>Numbers that don’t fit the courts</h3>${ul(['<b>Extra players:</b> the app rests one or two people each match and rotates it so everyone rests about the same. The organizer can pick who rests with the <b>Resting</b> menu on each court.','<b>Courts of 5 or 6:</b> in the ladder game, one player rests on a court of 5 and two on a court of 6, swapping in each round.','<b>Short of players:</b> use a guest <b>sub</b> (replaces someone, and the result counts for that player) or a <b>fill-in</b> (an extra player, nobody replaced). Add them under Roster → Guest subs.'])}
+<h3>Late, leaving early or hurt</h3>${ul(['<b>Arriving late:</b> tell the organizer. They tick you <b>Here</b> and rebuild the matches you can still play.','<b>Leaving early:</b> tell the organizer before the last match so it can be rebuilt without you.','<b>Hurt or has to stop mid-match:</b> a sub can finish the match. Both players get the result. The organizer uses the <b>Substitutes</b> list under that match. If no one can step in, the score at that moment stands.'])}
+<h3>Weather and courts</h3>${ul(['<b>Rain or bad weather:</b> the organizer can make a <b>rain-day line-up</b> for an indoor court, or move the line-up to a new date.','<b>Not sure who’s coming:</b> the organizer can save <b>Plan A, Plan B</b> and more, print them, and go with the one that fits.','<b>Fewer courts than planned:</b> the organizer changes the number of courts and rebuilds the match; the extra players rest.'])}
+<h3>Ties and scoring questions</h3>${ul([`<b>Level when time is called:</b> play ${decide}. The receiving team chooses who receives.`,`<b>Can’t agree on a score:</b> replay the last point. If it’s still unclear, the organizer decides.`,`<b>Wrong score entered:</b> tell the organizer; they can fix any saved score later and the stats update by themselves.`])}`,'Contingencies');
+document.getElementById('body').innerHTML=(RULES[SPORT]||RULES.padel).join('')+GAMES.join('')+HOUSE+IFS;
+if(/[?&]print=1/.test(location.search))setTimeout(()=>print(),400);
+</script></body></html>
