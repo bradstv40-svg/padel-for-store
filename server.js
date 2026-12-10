@@ -90,7 +90,7 @@ const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; re
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
 // store version: each sport has its own color. Padel keeps the original greens; other sports swap them for their own palette.
 let SPORT_PALETTES = {};
-try { SPORT_PALETTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'icons', 'palettes.json'), 'utf8')); } catch {}
+try { SPORT_PALETTES = JSON.parse(fs.readFileSync(path.join(__dirname, 'palettes.json'), 'utf8')); } catch {}
 function sportColors(text, s) {
   const pal = SPORT_PALETTES[clubOf(s).sport];
   if (!pal) return text;
@@ -178,7 +178,7 @@ function serveFile(req, res) {
   else if (file.endsWith('/')) file += 'index.html';
   // store version: each sport has its own icon (icons/<sport>/...); padel uses the files in the main folder
   const iconM = /^\/(icon(?:-180|-192|-512|-maskable-512)?\.(?:png|svg)|opening\.jpg)$/.exec(file);
-  if (iconM) { try { const sp = clubOf(readStateRaw()).sport; if (sp !== 'padel') file = '/icons/' + sp + '/' + iconM[1]; } catch {} }
+  if (iconM) { try { const sp = clubOf(readStateRaw()).sport; if (sp !== 'padel') file = '/' + sp + '-' + iconM[1]; } catch {} }
   file = path.resolve(ROOT, '.' + decodeURIComponent(file));
   if (!file.startsWith(ROOT + path.sep)) { res.writeHead(403); res.end('Forbidden'); return; }
   const types0 = { '.mp3': 'audio/mpeg', '.jpg': 'image/jpeg' };

@@ -1,8 +1,8 @@
 {
   "id": "/player",
-  "name": "{{CLUB}} {{SPORT}}",
-  "short_name": "{{SPORT}}",
-  "description": "Line-ups, live scores and standings for {{CLUB}} {{SPORT}}",
+  "name": "Courtwise",
+  "short_name": "Courtwise",
+  "description": "Line-ups, live scores and standings for your {{SPORT}} group",
   "start_url": "/player.html",
   "scope": "/",
   "display": "standalone",
