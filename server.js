@@ -464,6 +464,19 @@ const server = http.createServer(async (req, res) => {
       if (!fs.existsSync(lf)) { res.writeHead(404, { 'Cache-Control': 'no-store' }); return res.end(); }
       res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(lf));
     }
+    // store version (testing): start over as a brand-new group — a backup is written first
+    if (req.method === 'POST' && url === '/api/admin/start-over') {
+      if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
+      const q = await bodyJson(req, 2000);
+      if (String(q.confirm || '').trim().toUpperCase() !== 'START OVER') return send(res, 400, { error: 'Type START OVER to confirm.' });
+      const old = readState(), stamp = now().replace(/[:.]/g, '-');
+      fs.mkdirSync(DATA_DIR, { recursive: true });
+      fs.writeFileSync(path.join(DATA_DIR, `padel-data.before-start-over-${stamp}.json`), JSON.stringify(old, null, 2));
+      try { fs.unlinkSync(path.join(DATA_DIR, 'club-logo.png')); } catch {}
+      const fresh = normalize(initialState()); fresh.club = clubClean({}); fresh.joinRequests = [];
+      writeUpdated(fresh);
+      return send(res, 200, { ok: true, backup: `padel-data.before-start-over-${stamp}.json` });
+    }
     if (req.method === 'POST' && url === '/api/admin/logo') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const input = await bodyJson(req, 700000), lf = path.join(DATA_DIR, 'club-logo.png'), st = readState();

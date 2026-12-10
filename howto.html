@@ -1,0 +1,59 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How to use Courtwise · {{CLUB}} {{SPORT}}</title><link rel="icon" href="/icon.svg">
+<style>
+:root{--green:#155d49;--ink:#172b2a;--muted:#6e7e79;--line:#dfe8e3;--paper:#f4f7f3;--pale:#eaf6ef}
+*{box-sizing:border-box}body{margin:0;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{max-width:820px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:14px}header img.mark{width:44px;height:44px;border-radius:10px}
+.brand b{display:block;font-size:16px;letter-spacing:1px}.brand span{font-size:11px;letter-spacing:3px;color:#b8955a;font-weight:800}
+.group{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:800}.group img{height:32px;max-width:90px;object-fit:contain}
+h1{font-size:28px;margin:6px 0 2px}.lead{color:var(--muted);margin:0 0 14px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}.bar a,.bar button{border:1px solid var(--green);background:#fff;color:var(--green);border-radius:10px;padding:8px 12px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer}.bar .on{background:var(--green);color:#fff}
+.part{background:#fff;border-radius:16px;padding:18px 20px;margin:0 0 16px;box-shadow:0 8px 24px #153f300d}
+.part h2{margin:0 0 4px;font-size:21px}.part .who{color:var(--muted);margin:0 0 12px}
+ol.steps{list-style:none;counter-reset:s;margin:0;padding:0}
+ol.steps>li{counter-increment:s;position:relative;padding:10px 0 10px 46px;border-top:1px solid var(--line);break-inside:avoid}
+ol.steps>li:first-child{border-top:0}
+ol.steps>li::before{content:counter(s);position:absolute;left:0;top:10px;width:32px;height:32px;border-radius:50%;background:var(--green);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center}
+ol.steps b.t{display:block;font-size:16px}ol.steps span{color:#3d514c}
+.tip{background:var(--pale);border-radius:10px;padding:8px 12px;margin-top:6px;font-size:14px}
+.link{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;background:#f1f3f1;border-radius:6px;padding:1px 6px}
+.qr{float:right;margin:0 0 8px 12px;text-align:center;font-size:11px;color:var(--muted)}.qr img{width:110px;height:110px;display:block}
+@media print{body{background:#fff;font-size:12px}.bar{display:none}.part{box-shadow:none;border:1px solid #ddd;padding:12px 16px}.wrap{padding:0;max-width:none}.pb{break-before:page}@page{margin:14mm}}
+</style></head><body><main class="wrap">
+<header><img class="mark" src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{SPORTUP}}</span></div><div class="group" style="{{GROUPCSS}}"><img src="/club-logo.png" alt="" style="{{LOGOCSS}}" onerror="this.style.display='none'"><span>{{CLUB}}</span></div></header>
+<h1>How to use Courtwise</h1><p class="lead">Step-by-step instructions for {{CLUB}} {{SPORT}}. Print the part you need: the organizer’s steps, the players’ steps, or both.</p>
+<div class="bar"><button type="button" class="on" data-show="all">Both</button><button type="button" data-show="admin">Organizer only</button><button type="button" data-show="player">Players only</button><button type="button" onclick="print()">🖨 Print</button><a href="/rules.html">📖 Rules</a></div>
+
+<section class="part" id="admin"><h2>For the organizer (admin)</h2><p class="who">Open the admin app at <span class="link">https://{{SITE}}</span> and tap <b>Admin</b>.</p>
+<ol class="steps">
+<li><b class="t">Sign in</b><span>Enter your admin PIN and tick “Keep me signed in” on your own phone or computer.</span></li>
+<li><b class="t">Answer the setup questions</b><span>The first time, the app asks about your sport, group name and logo, who runs the group, how many players, which days and what time you play, courts, where you play (ZIP code for the weather) and who enters scores. You can change any of this later in <b>Roster → 🏟 Club settings</b>.</span></li>
+<li><b class="t">Add your players</b><span>On the <b>Roster</b> tab, tap <b>Edit roster</b>, then either <b>+ Add player</b> (name, level Good/Better/Best, best way to reach them, age) or <b>📥 Import from Excel</b> to load a spreadsheet. You can also send players the join link (Roster tab → <b>Copy link</b>) and approve each request.</span><div class="tip">Each player gets a <b>player code</b>. Players use it to sign in to the player app.</div></li>
+<li><b class="t">Tick who’s playing</b><span>Before each session, tick <b>Here</b> next to everyone who is coming. Add guest subs or fill-ins if someone drops out.</span></li>
+<li><b class="t">Choose the game</b><span>Pick the <b>Match format</b> (for example a regular match, King of the Court / Up &amp; Down the River, or a round-robin mixer), the number of courts, matches and minutes per match.</span></li>
+<li><b class="t">Generate the matches</b><span>Tap <b>Generate schedule</b>. Reshuffle any match you don’t like, swap players, or pick who rests. Not sure who’s coming? Save <b>Plan A</b>, <b>Plan B</b> and more, and use <b>Make a rain-day line-up</b> for bad weather.</span></li>
+<li><b class="t">Publish and print</b><span>Tap <b>Publish line-up to players</b> so players see their courts in the app. Use <b>🖨 Print</b> for the court sheet and score sheet if you play on paper.</span></li>
+<li><b class="t">Enter the scores</b><span>After each match, enter the score on the <b>Scores</b> tab (or let each court’s ★ scorekeeper enter it if player scoring is on). Use the <b>⏱ Timer</b> to time matches.</span></li>
+<li><b class="t">Finish the day</b><span>When every score is in, tap <b>Save Today’s Match Results to Cumulative Stats</b>. The day’s results go into the season stats, and the next day starts fresh.</span></li>
+</ol></section>
+
+<section class="part pb" id="player"><h2>For players</h2><p class="who">You need your <b>player code</b> from {{ADMIN}}.</p>
+<div class="qr"><img id="qr" alt=""><span>Scan to open the player app</span></div>
+<ol class="steps">
+<li><b class="t">New to the group? Ask to join</b><span>Go to <span class="link">https://{{SITE}}/join.html</span>, fill in your name and how to reach you, and tap <b>Ask to join</b>. {{ADMIN}} will add you and send your player code.</span></li>
+<li><b class="t">Open the player app</b><span>On your phone, open <span class="link">https://{{SITE}}/player.html</span> or scan the code on this page.</span></li>
+<li><b class="t">Add it to your home screen</b><span><b>iPhone:</b> in Safari tap <b>Share</b> → <b>Add to Home Screen</b>. <b>Android:</b> in Chrome tap <b>⋮</b> → <b>Install app</b>. It appears as <b>Courtwise</b>.</span></li>
+<li><b class="t">Find your name</b><span>Pick your name and enter your player code once. The app remembers you.</span></li>
+<li><b class="t">See your matches</b><span>The <b>My Court</b> tab shows your court, partner and opponents for each match, and who is resting.</span></li>
+<li><b class="t">Enter the score (if you’re the ★ scorekeeper)</b><span>When your court’s match ends, tap the court, choose the winning team and the score, and save. If player scoring is off, {{ADMIN}} enters the scores.</span></li>
+<li><b class="t">Check results and standings</b><span>The <b>Today’s Results</b> and <b>Stats</b> tabs show today’s scores and the season so far.</span></li>
+<li><b class="t">Read the rules</b><span>The <b>Rules</b> tab has the {{SPORT}} rules, how each of our games works and the house rules. Use <b>💬 Ask</b> for quick questions.</span></li>
+</ol>
+<div class="tip">Can’t make it? Let {{ADMIN}} know as early as you can (contact details are in the app).</div></section>
+</main><script>
+document.getElementById('qr').src='https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=0&data='+encodeURIComponent(location.origin+'/player.html');
+document.querySelector('.bar').addEventListener('click',e=>{const b=e.target.closest('[data-show]');if(!b)return;document.querySelectorAll('[data-show]').forEach(x=>x.classList.toggle('on',x===b));const v=b.dataset.show;document.getElementById('admin').hidden=v==='player';document.getElementById('player').hidden=v==='admin';document.getElementById('player').classList.toggle('pb',v==='all')});
+const m=/[?&]show=(admin|player)/.exec(location.search);if(m)document.querySelector(`[data-show="${m[1]}"]`).click();
+if(/[?&]print=1/.test(location.search))setTimeout(()=>print(),600);
+</script></body></html>
