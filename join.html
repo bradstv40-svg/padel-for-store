@@ -1,0 +1,48 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Join {{CLUB}} {{SPORT}} · Courtwise</title><link rel="icon" href="/icon.svg"><meta name="theme-color" content="#155d49">
+<style>
+:root{--green:#155d49;--ink:#172b2a;--muted:#6e7e79;--line:#dfe8e3;--paper:#f4f7f3}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink)}
+.wrap{max-width:520px;margin:0 auto;padding:22px 18px 40px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:18px}header img.mark{width:46px;height:46px;border-radius:10px}
+.brand b{display:block;font-size:17px;letter-spacing:1px}.brand span{font-size:11px;letter-spacing:3px;color:#b8955a;font-weight:800}
+.group{margin-left:auto;display:flex;align-items:center;gap:8px;font-weight:800}.group img{height:34px;max-width:90px;object-fit:contain;border-radius:6px}
+.card{background:#fff;border-radius:18px;padding:22px;box-shadow:0 12px 36px #153f3014}
+h1{margin:0 0 4px;font-size:26px}.sub{color:var(--muted);margin:0 0 14px}
+label{display:block;font-weight:700;margin:14px 0 5px}input{width:100%;padding:12px;border:1px solid var(--line);border-radius:12px;font:inherit}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.seg4{grid-template-columns:repeat(4,1fr)}
+.seg button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:11px 4px;font:inherit;font-weight:700;cursor:pointer;color:var(--ink)}
+.seg button.on{border-color:var(--green);background:var(--green);color:#fff}
+.go{margin-top:20px;width:100%;border:0;border-radius:14px;padding:15px;font:inherit;font-weight:800;font-size:17px;background:var(--green);color:#fff;cursor:pointer}
+.go:disabled{opacity:.6}.msg{margin-top:10px;color:#a24b2c;font-weight:600}.hint{color:var(--muted);font-size:13px}
+.done{text-align:center;padding:10px 0}.done .big{font-size:48px}
+</style></head><body><main class="wrap">
+<header><img class="mark" src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{SPORTUP}}</span></div><div class="group" style="{{GROUPCSS}}"><img src="/club-logo.png" alt="" style="{{LOGOCSS}}" onerror="this.style.display='none'"><span>{{CLUB}}</span></div></header>
+<section class="card" id="form">
+<h1>Join {{CLUB}} {{SPORT}}</h1>
+<p class="sub">Send your details to {{ADMIN}}. You’ll be added to the group once they approve you.</p>
+<label for="name">Your name</label><input id="name" maxlength="40" autocomplete="name" placeholder="First and last name">
+<label>How do you rate your game?</label><div class="seg" id="tier"><button type="button" data-t="good">Good</button><button type="button" data-t="better">Better</button><button type="button" data-t="best">Best</button></div>
+<label>Best way to reach you</label><div class="seg seg4" id="contact"><button type="button" data-c="text" class="on">Text</button><button type="button" data-c="call">Call</button><button type="button" data-c="email">Email</button><button type="button" data-c="whatsapp">WhatsApp</button></div>
+<label for="phone">Mobile</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" placeholder="e.g. 555-123-4567">
+<label for="email">Email</label><input id="email" type="email" autocomplete="email" maxlength="80" placeholder="name@example.com">
+<label for="age">Age <span class="hint">(optional)</span></label><input id="age" type="number" min="5" max="110" inputmode="numeric">
+<button class="go" id="send" type="button">Ask to join</button>
+<div class="msg" id="msg" role="status"></div>
+<p class="hint" style="margin-top:14px">Only the organizer sees your contact details and age.</p>
+</section>
+<section class="card done" id="ok" hidden><div class="big">✅</div><h1>Request sent</h1><p class="sub" id="okText">{{ADMIN}} will add you to {{CLUB}} {{SPORT}} and send you your player code.</p></section>
+</main><script>
+const $=s=>document.querySelector(s);
+document.querySelectorAll('.seg').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))}));
+$('#send').onclick=async()=>{const m=$('#msg');m.textContent='';
+  const body={name:$('#name').value.trim(),tier:($('#tier .on')||{dataset:{}}).dataset.t||'',contact:$('#contact .on').dataset.c,phone:$('#phone').value.trim(),email:$('#email').value.trim(),age:$('#age').value};
+  if(!body.name){m.textContent='Please enter your name.';return}
+  if(body.contact==='email'?!body.email:!body.phone){m.textContent=body.contact==='email'?'Please enter your email.':'Please enter your mobile number.';return}
+  $('#send').disabled=true;
+  try{const r=await fetch('/api/join',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});const j=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(j.error||'Could not send — please try again.');
+    if(j.already)$('#okText').textContent='You’re already on the list — the organizer will be in touch.';
+    $('#form').hidden=true;$('#ok').hidden=false}
+  catch(e){m.textContent=e.message;$('#send').disabled=false}};
+</script></body></html>

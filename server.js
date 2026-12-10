@@ -113,12 +113,13 @@ async function zipLookup(zip) {
 }
 function fillClub(text, s, req) {
   const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
-  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|SPORTKEY|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, SPORTKEY: c.sport, LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
 }
 
 function publicState(state) {
   const copy = JSON.parse(JSON.stringify(state));
   delete copy.lastCommit;
+  delete copy.joinRequests;   // store: people asking to join are only for the admin
   (function hide(v) { if (Array.isArray(v)) return v.forEach(hide); if (v && typeof v === 'object') { delete v.playerCode; delete v.tier; delete v.email; delete v.phone; delete v.contact; delete v.age; Object.values(v).forEach(hide); } })(copy);
   return copy;
 }
@@ -154,7 +155,7 @@ function formatGuide(s) {
 const guideBase = s => ASK_GUIDE.map(p => /^Match format/.test(p) ? formatGuide(s) : p.replace('(the winners have 6)', isRace(s) ? `(the winners have ${scoreTotal(s)})` : '').replace(/From Nov 23: when time is called[^.]*\.[^.]*\./, isRace(s) ? 'When time is called, a level game is decided by a Golden Point, and if the match games are then level one more Golden Point decides the match (the team that last received serves, from the right box). On every Golden Point the receiving team chooses its receiver.' : 'When time is called and the games are level, a Golden Point decides the match. On every Golden Point the receiving team chooses its receiver.'));
 const guideFor0 = s => playerScoringOn(s) ? guideBase(s) : guideBase(s).map(p => /^Scorekeepers:/.test(p) ? PAPER_GUIDE : p.replace('all scoring is in the app; ', ''));
 const guideFor = s => guideFor0(s).map(p => fillClub(p, s, null));
-const askHits = new Map();
+const askHits = new Map(), joinHits = new Map();
 function askLocal(q, guide = guideFor(readState())) {
   const words = String(q).toLowerCase().match(/[a-z0-9]+/g) || [], stop = new Set('the a an is are do does i my me to of in on for and or what how when who can if it you your we our with at be this that'.split(' '));
   const syn = { tie: 'level', tied: 'level', draw: 'level', even: 'level', gp: 'golden', deuce: 'golden', miss: 'cannot', cant: 'cannot', sick: 'cannot', dropout: 'substitute', sub: 'substitute', subs: 'substitute', score: 'scorekeeper', scores: 'scorekeeper', rank: 'ranking', ranked: 'ranking', install: 'home', download: 'install', phone: 'install', rain: 'rain', late: 'spond', invite: 'spond' };
@@ -225,7 +226,8 @@ function serveFile(req, res) {
 const pinFails = new Map();
 const bearer = req => (req.headers.authorization || '').replace(/^Bearer\s+/i, '');
 const isAdmin = req => sessions.has(bearer(req));
-const scoreTotal = s => s && s.koth ? 5 : Math.max(1, Number(s.games) || 3);   // v70: 👑 King of the Hill = first to 5 games, 20 minutes, every match
+const scoreTotal = s => s && s.koth && clubOf(s).sport === 'padel' ? 5 : Math.max(1, Number(s && s.games) || 3);   // store: King of the Court in other sports uses the chosen target
+const winBy2 = s => clubOf(s).winBy === 2;   // pickleball: a game must be won by 2 (11–9, 12–10, 13–11…)   // v70: 👑 King of the Hill = first to 5 games, 20 minutes, every match
 // v41 rule change, effective Mon Nov 23, 2026: a match is FIRST TO 6 GAMES (was a total of 6 games). Court time stays 25 minutes.
 // If time is called before a team reaches 6: a game in progress that is level is decided by a Golden Point. Then the team with more games
 // wins; if the games are level, ONE more Golden Point decides the match (the team that served last receives and picks its receiver).
@@ -238,9 +240,10 @@ const fmtText = (race, total) => race ? `first team to ${total} games` : `best o
 // Scores are in games. No ties: a Golden Point (gp = 1 or 2, the team that won it) decides a LEVEL match only.
 // If time is called (25 minutes), the point in progress is played out; the games may then add up to less than the full total.
 // Not level → the team with more games wins the court. Level → a Golden Point decides it.
-function scoreOK(s1, s2, total, gp, race) {
+function scoreOK(s1, s2, total, gp, race, by2) {
   const a = Number(s1), b = Number(s2), g = gp === 1 || gp === 2;
   if (s1 === '' || s2 === '' || s1 == null || s2 == null || !Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0) return false;
+  if (race && by2) { const hi = Math.max(a, b), lo = Math.min(a, b); return (hi === total && lo <= total - 2 && !g) || (hi > total && hi - lo === 2 && !g) || (a < total && b < total && (a === b ? g : !g)); }
   if (race) return (Math.max(a, b) === total && Math.min(a, b) < total && !g) || (a < total && b < total && (a === b ? g : !g));   // first to 6, or time called: more games wins, level → match Golden Point
   return a + b <= total && (a !== b || g);
 }
@@ -251,6 +254,15 @@ function gpFor(s1, s2, total, gp, race) { const a = Number(s1), b = Number(s2), 
 const gamesOf = (s, m) => Number(m && m.games) || scoreTotal(s);   // v54: a match can have its own target (King of the Hill Match 4: first to 5)
 function saveScore(s, match, input, by) {
   const total = gamesOf(s, match), race = isRace(s), s1 = String(input.s1 ?? ''), s2 = String(input.s2 ?? ''), a = Number(s1), b = Number(s2), gp = gpFor(s1, s2, total, Number(input.gp) || 0, race);
+  if (race && winBy2(s)) {
+    const hi = Math.max(a, b), lo = Math.min(a, b);
+    if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || hi > total + 40) return { error: `Enter points for both teams — game to ${total}, win by 2.` };
+    if (hi >= total && hi - lo < 2) return { error: `A game must be won by 2 points (e.g. ${total}–${total - 2} or ${total + 1}–${total - 1}).` };
+    if (hi > total && hi - lo !== 2) return { error: `Past ${total}, the game ends as soon as one team is 2 points ahead (e.g. ${total + 1}–${total - 1}).` };
+    if (a === b && !gp) return { error: `Time was called with the score level at ${a}–${b} — pick which team won the deciding point.` };
+    match.s1 = s1; match.s2 = s2; match.gp = gp; match.submittedBy = by; match.scoreSaved = true;
+    return { ok: true };
+  }
   if (race) {
     if (!Number.isInteger(a) || !Number.isInteger(b) || a < 0 || b < 0 || a > total || b > total) return { error: `Enter games for both teams — first to ${total} wins.` };
     if (a === total && b === total) return { error: `Only one team can reach ${total} games.` };
@@ -267,7 +279,7 @@ function saveScore(s, match, input, by) {
 function commitDay(s) {
   const total = scoreTotal(s), matches = s.schedule.flatMap(r => (r.matches || []).map(m => ({ round: Number(r.round), ...m })));
   if (!matches.length) return { error: 'There are no scheduled matches to add.' };
-  const unsaved = matches.filter(m => !m.scoreSaved || !scoreOK(m.s1, m.s2, gamesOf(s, m), Number(m.gp) || 0, isRace(s)));
+  const unsaved = matches.filter(m => !m.scoreSaved || !scoreOK(m.s1, m.s2, gamesOf(s, m), Number(m.gp) || 0, isRace(s), winBy2(s)));
   if (unsaved.length) return { error: `Save all ${matches.length} court scores first. ${unsaved.length} still need a saved score.` };
   const commitId = crypto.randomBytes(6).toString('hex'), existing = new Set(s.cumulativeMatches.map(m => m.id));
   let added = 0;
@@ -293,7 +305,7 @@ function commitDay(s) {
 }
 // The day saves itself once every court has a saved score.
 function autoCommit(s) { if (s.schedule.some(r => r.kothWait || !(r.matches || []).length)) return null;   // v49: King of the Hill — the day isn't over until every match is built and saved
-  const all = s.schedule.flatMap(r => r.matches || []); if (!all.length || !all.every(m => m.scoreSaved && scoreOK(m.s1, m.s2, gamesOf(s, m), Number(m.gp) || 0, isRace(s)))) return null; const r = commitDay(s); return r.ok ? r : null; }
+  const all = s.schedule.flatMap(r => r.matches || []); if (!all.length || !all.every(m => m.scoreSaved && scoreOK(m.s1, m.s2, gamesOf(s, m), Number(m.gp) || 0, isRace(s), winBy2(s)))) return null; const r = commitDay(s); return r.ok ? r : null; }
 // Attendance: every roster player was invited to the day; everyone checked in (playing or sub) attended.
 function applyAttendance(s, entry, sign) {
   for (const p of s.roster) {
@@ -459,12 +471,48 @@ const server = http.createServer(async (req, res) => {
       st.club = clubClean({ ...st.club, hasLogo: true }); writeUpdated(st);
       return send(res, 200, { ok: true, hasLogo: true });
     }
+    // store version: players ask to join; the admin approves or declines on the Roster tab
+    if (req.method === 'POST' && url === '/api/join') {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
+      const hits = (joinHits.get(ip) || []).filter(x => t - x < 3600000); if (hits.length >= 8) return send(res, 429, { error: 'Too many requests — please try again later.' }); hits.push(t); joinHits.set(ip, hits);
+      const q = await bodyJson(req, 5000), st = readState(), txt = (v, n) => clubText(v, n);
+      const name = txt(q.name, 40), phone = txt(q.phone, 30).replace(/[^0-9+()\-. ]/g, ''), email = txt(q.email, 80).toLowerCase(), contact = ['text', 'call', 'email', 'whatsapp'].includes(q.contact) ? q.contact : 'text';
+      if (!name || name.length < 2) return send(res, 400, { error: 'Please enter your name.' });
+      if (contact === 'email' ? !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) : phone.replace(/\D/g, '').length < 7) return send(res, 400, { error: contact === 'email' ? 'Please enter a valid email.' : 'Please enter your mobile number.' });
+      st.joinRequests = Array.isArray(st.joinRequests) ? st.joinRequests : [];
+      if (st.joinRequests.length >= 100) return send(res, 429, { error: 'The organizer has a lot of requests waiting — please try again later.' });
+      const lc = name.toLowerCase();
+      if (st.roster.some(p => String(p.name).trim().toLowerCase() === lc) || st.joinRequests.some(r => r.name.toLowerCase() === lc)) return send(res, 200, { ok: true, already: true });
+      const tier = ['good', 'better', 'best'].includes(q.tier) ? q.tier : '', age = Number(q.age) >= 5 && Number(q.age) <= 110 ? Math.round(Number(q.age)) : '';
+      st.joinRequests.push({ id: crypto.randomBytes(6).toString('hex'), name, phone, email, contact, tier, age, at: now() });
+      writeUpdated(st);
+      return send(res, 200, { ok: true });
+    }
+    if (req.method === 'POST' && (url === '/api/admin/join/approve' || url === '/api/admin/join/decline')) {
+      if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
+      const q = await bodyJson(req, 2000), st = readState(); st.joinRequests = Array.isArray(st.joinRequests) ? st.joinRequests : [];
+      const r = st.joinRequests.find(x => x.id === String(q.id || ''));
+      if (!r) return send(res, 404, { error: 'That request is gone — refresh the page.' });
+      st.joinRequests = st.joinRequests.filter(x => x !== r);
+      let added = null;
+      if (url.endsWith('approve') && !st.roster.some(p => String(p.name).trim().toLowerCase() === r.name.toLowerCase())) {
+        const id = Math.max(0, ...st.roster.map(p => Number(p.id) || 0)) + 1;
+        added = { id, name: r.name, phone: r.phone, email: r.email, contact: r.contact, tier: r.tier, age: r.age, rating: 0, invited: 0, attended: 0, available: true, playerCode: String(10000000 + crypto.randomInt(90000000)) };
+        st.roster.push(added);
+      }
+      writeUpdated(st);
+      return send(res, 200, { ok: true, added: added ? { id: added.id, name: added.name, playerCode: added.playerCode } : null });
+    }
     if (req.method === 'GET' && url === '/api/club') { const st = readState(); return send(res, 200, { ...clubOf(st), adminPlayerId: Number(st.adminPlayerId) || 0 }); }
     if (req.method === 'POST' && url === '/api/admin/club') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const input = await bodyJson(req, 5000), st = readState(), prev = clubClean(st.club);
       st.club = clubClean({ ...prev, ...input, hasLogo: prev.hasLogo });
       // the ZIP code decides where the weather comes from (looked up once, when it changes)
+      // a new sport (or first setup) starts on that sport's usual game: padel/tennis 1st to 6 games, pickleball game to 11
+      if (st.club.sport !== prev.sport || (st.club.setupDone && !prev.setupDone)) {
+        const sp = SPORTS[st.club.sport]; st.games = sp.target; st.koth = false; st.kothMode = null; st.americano = false; st.matchFormat = 'race';
+      }
       if (st.club.zip && (st.club.zip !== prev.zip || st.club.lat === '')) {
         const g = await zipLookup(st.club.zip);
         if (g) st.club = clubClean({ ...st.club, lat: g.lat, lon: g.lon, city: g.city || st.club.city });
@@ -657,7 +705,7 @@ const server = http.createServer(async (req, res) => {
       const input = await bodyJson(req), old = readState();
       if (!Array.isArray(input.roster) || !Array.isArray(input.schedule)) return send(res, 400, { error: 'Invalid app data' });
       // A play date after today is only allowed once an admin has approved it with the PIN.
-      const s = { ...old, ...input, cumulativeMatches: old.cumulativeMatches, lastCommit: old.lastCommit, attendanceLog: old.attendanceLog || [], approvedFutureDate: old.approvedFutureDate || '', published: old.published || null, venue: old.venue || 'outdoor', altDay: old.altDay && old.altDay.playedDate === input.playedDate ? old.altDay : null, planned: (input.dropPlanned === true && old.planned && !((old.planned.schedule || []).length)) ? null : (old.planned || null), manualDayOn: old.manualDayOn || '' };   // v83: an empty planned day can be dropped when a line-up moves onto its date
+      const s = { ...old, ...input, cumulativeMatches: old.cumulativeMatches, lastCommit: old.lastCommit, attendanceLog: old.attendanceLog || [], approvedFutureDate: old.approvedFutureDate || '', published: old.published || null, venue: old.venue || 'outdoor', club: old.club, joinRequests: old.joinRequests || [], altDay: old.altDay && old.altDay.playedDate === input.playedDate ? old.altDay : null, planned: (input.dropPlanned === true && old.planned && !((old.planned.schedule || []).length)) ? null : (old.planned || null), manualDayOn: old.manualDayOn || '' };   // v83: an empty planned day can be dropped when a line-up moves onto its date
       delete s.dropPlanned;
       if (old.planned && input.scheduleId && input.scheduleId === old.planned.scheduleId && input.scheduleId !== old.scheduleId) return send(res, 409, { error: `Match Day switched to ${old.playedDate} — the page is refreshing. Make your change again.` });
       const total = scoreTotal(s), sameSchedule = s.scheduleId && s.scheduleId === old.scheduleId;
@@ -668,7 +716,7 @@ const server = http.createServer(async (req, res) => {
           // A saved court score stays with the court even when players are swapped: whoever is in a team's spot
           // (e.g. a sub) gets that team's result. Scores only reset for a brand-new schedule or a new sets-per-match total.
           const mt = Number(m.games) || total;
-          if (prev && prev.scoreSaved && scoreOK(prev.s1, prev.s2, mt, Number(prev.gp) || 0, isRace(old))) {
+          if (prev && prev.scoreSaved && scoreOK(prev.s1, prev.s2, mt, Number(prev.gp) || 0, isRace(old), winBy2(old))) {
             m.s1 = prev.s1; m.s2 = prev.s2; m.gp = gpFor(prev.s1, prev.s2, mt, Number(prev.gp) || 0, isRace(old)); m.submittedBy = prev.submittedBy || 'Admin'; m.scoreSaved = true;
           } else { m.s1 = ''; m.s2 = ''; m.gp = 0; m.submittedBy = ''; m.scoreSaved = false; }
         }
@@ -885,7 +933,7 @@ const server = http.createServer(async (req, res) => {
       const input = await bodyJson(req), s = readState(), m = s.cumulativeMatches.find(x => x.id === String(input.id || ''));
       if (!m) return send(res, 404, { error: 'That saved match was not found — refresh and try again.' });
       const total = Number(m.games) || scoreTotal(s), race = typeof m.race === 'boolean' ? m.race : isRace({ playedDate: m.date }), s1 = String(input.s1 ?? ''), s2 = String(input.s2 ?? ''), gp = Number(input.gp) || 0;
-      if (!scoreOK(s1, s2, total, gp, race)) return send(res, 400, { error: race ? `First to ${total}: one team has ${total}, or time was called (more games wins; level needs the Golden Point winner).` : `The games must add up to ${total} or less; a level score needs the Golden Point winner.` });
+      if (!scoreOK(s1, s2, total, gp, race, winBy2(s))) return send(res, 400, { error: race ? `First to ${total}: one team has ${total}, or time was called (more games wins; level needs the Golden Point winner).` : `The games must add up to ${total} or less; a level score needs the Golden Point winner.` });
       const stamp = now().replace(/[:.]/g, '-'); fs.writeFileSync(path.join(DATA_DIR, `padel-data.before-edit-score-${stamp}.json`), JSON.stringify(s, null, 2));
       const was = `${m.s1}-${m.s2}${m.gp ? ' GP' + m.gp : ''}`;
       m.s1 = s1; m.s2 = s2; m.gp = gpFor(s1, s2, total, gp, race); m.editedAt = now(); m.editedFrom = was;

@@ -150,16 +150,17 @@ th[data-sort]{cursor:pointer;user-select:none}th.on{color:var(--green)}th.l,td.l
 #onboard .ob-welcome .obwhen{align-self:flex-start}#onboard .ob-welcome h1{font-size:clamp(30px,3vw,44px)}#onboard .ob-welcome .obcap{font-size:clamp(16px,1.4vw,21px)}}
 .obphone{display:none}@media (min-width:900px){#onboard .ob-welcome .obphone{display:flex;align-items:center;gap:14px;margin:18px 0 4px}.obphone img{width:min(220px,14vw);aspect-ratio:540/1087;object-fit:cover;object-position:top;border:6px solid #000;border-radius:20px;box-shadow:0 10px 30px #0008;background:#fff}.obphone span{font-size:14px;color:#d8d2c6;max-width:15em}}
 body.noscore .kon{display:none!important}body:not(.noscore) .koff{display:none!important}.kno{display:inline-block;background:#6b4a12;color:#fff;font-weight:800;font-size:11px;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
+.pgroup{display:flex;align-items:center;gap:8px;margin-left:auto;margin-right:12px;font-weight:800;font-size:14px}.pgroup img{height:30px;max-width:90px;object-fit:contain;border-radius:6px}@media(max-width:420px){.pgroup span{display:none}}
 </style></head><body><main class="wrap">
-<header><img src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{CLUBUP}} · {{SPORTUP}}</span></div><div class="updated"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div></header>
+<header><img src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{SPORTUP}}</span></div><div class="pgroup" style="{{GROUPCSS}}"><img src="/club-logo.png" alt="" style="{{LOGOCSS}}" onerror="this.style.display='none'"><span>{{CLUB}}</span></div><div class="updated"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div></header>
 <div class="install hidden" id="install"><img src="/icon-180.png" alt=""><div><b>Get the {{CLUB}} {{SPORT}} app</b><span id="installText"></span></div><button class="go hidden" id="installBtn" type="button">Install</button><button class="x" id="installX" type="button" aria-label="Dismiss">✕</button></div>
 <div class="me"><label for="me">Player</label><select id="me"><option value="">— pick your name —</option></select></div>
 <nav class="tabs"><button class="tab active" data-tab="lineup">My Court</button><button class="tab" data-tab="results">Today’s Results</button><button class="tab" data-tab="standings">Stats</button><button class="tab" data-tab="rulebook">Rules</button><button class="tab" data-tab="ask">💬 Ask</button></nav>
 <div id="pushBar" class="pushbar hidden" role="region" aria-label="Line-up alerts"></div>
 <section id="lineup"></section><section id="results" class="hidden"></section><section id="standings" class="hidden"></section><section id="rulebook" class="hidden"></section><section id="ask" class="hidden"></section>
-<footer>Line-ups and subs are set by the club admin. <span class="kon">Each court’s ★ scorekeeper enters the score.</span><span class="koff">Scores go on the paper score sheet at the courts; {{ADMINFIRST}} enters them.</span><br><span style="opacity:.6">App version 23 (v93)</span></footer>
+<footer>Line-ups and subs are set by the club admin. <span class="kon">Each court’s ★ scorekeeper enters the score.</span><span class="koff">Scores go on the paper score sheet at the courts; {{ADMINFIRST}} enters them.</span><br><a href="/join.html" style="font-weight:700">New to the group? Ask to join →</a><br><span style="opacity:.6">App version 23 (v93)</span></footer>
 </main>
-<div id="rulesPage" class="hidden" role="dialog" aria-label="Court Rules"><div class="rpwrap rulesdoc"><header><img src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{CLUBUP}} · {{SPORTUP}}</span></div></header><div class="hero"><small>2026–27 SEASON</small><h1>Before you play</h1><p>A quick read — it shows once. You can always find it under Court Rules.</p><a class="tourlink" href="/tour/" data-tourstart>▶ Watch the 4-minute app tour (with voice)</a><span class="tournote">Then practice with sample matches — you’ll come right back here.</span></div>
+<div id="rulesPage" class="hidden" role="dialog" aria-label="Court Rules"><div class="rpwrap rulesdoc"><header><img src="/icon.svg" alt=""><div class="brand"><b>COURTWISE</b><span>{{SPORTUP}}</span></div></header><div class="hero"><small>2026–27 SEASON</small><h1>Before you play</h1><p>A quick read — it shows once. You can always find it under Court Rules.</p><a class="tourlink" href="/tour/" data-tourstart>▶ Watch the 4-minute app tour (with voice)</a><span class="tournote">Then practice with sample matches — you’ll come right back here.</span></div>
 
 <div class="card"><h2>Getting started</h2><ol>
 <li><b>Pick your name</b><span>See your partners, opponents and court — whether you are a substitute or have one<span class="kon">, and whether you are your court’s ★ scorekeeper</span>.</span><a class="seeit" href="/tour/#c4">👁 See it</a></li>
@@ -203,10 +204,10 @@ body.noscore .kon{display:none!important}body:not(.noscore) .koff{display:none!i
   <div class="obct"><div class="obsmall">{{CLUBUP}} {{SPORTUP}}</div><h1>Welcome to the<br>2026–27 season</h1><span class="obwhen">{{SCHEDULE}}</span>
   <p class="obcap" id="obCap" aria-live="polite"></p><div class="obphone" aria-hidden="true"><img src="/welcome-phone2.jpg" alt=""><span>Your court, partner and opponents, on your phone</span></div><button type="button" class="obnext hidden" id="obNext">Continue ›</button><button type="button" class="obskip" id="obSkip">Skip the welcome — go to the tour ›</button></div>
   <audio id="obAudio" preload="auto" src="/opening.mp3"></audio></section>
- <section class="ob ob-step hidden" id="obTour"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>COURTWISE</b><span>{{CLUBUP}} · {{SPORTUP}}</span></div></div>
+ <section class="ob ob-step hidden" id="obTour"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>COURTWISE</b><span>{{SPORTUP}}</span></div></div>
   <div class="obstep">STEP 1 OF 2</div><h2>Take the tour</h2><p>Four minutes, with voice. Scan with your phone camera, or tap below.</p><img class="obqr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Ftour%2F" alt="QR code for the app tour"><div class="oburl">{{SITE}}/tour/</div>
   <a class="obgo gold" href="/tour/" data-obgo="tour">▶ Start the tour</a></section>
- <section class="ob ob-step hidden" id="obPractice"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>COURTWISE</b><span>{{CLUBUP}} · {{SPORTUP}}</span></div></div>
+ <section class="ob ob-step hidden" id="obPractice"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>COURTWISE</b><span>{{SPORTUP}}</span></div></div>
   <div class="obstep">STEP 2 OF 2</div><h2>Let’s practice</h2><p>Try the app with sample matches: a guide shows you each step. Nothing counts. When you tap ✓ Done, your QR code and link to the live app pop up.</p><img class="obqr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Ftour%2Fcourt.html" alt="QR code for the practice app"><div class="oburl">{{SITE}}/tour/court.html</div>
   <a class="obgo" href="/tour/court.html?guide=1">👆 Start practice</a></section>
 </div>
@@ -609,10 +610,11 @@ const TOT=()=>Number(data.published.setsPerMatch)||6;
 // v41: from Mon Nov 23, 2026 a match is FIRST TO 6 GAMES. Time called before a team reaches 6 → one Golden Point decides the match.
 const RACE_FROM='2026-11-23';function RACE(pub){if(!pub)return false;if(typeof pub.race==='boolean')return pub.race;return String(pub.date||'')>=RACE_FROM}   // v46: the admin's pick (pub.race) wins; old line-ups without it go by date
 const KRACE=()=>RACE(data&&data.published);
+const BY2='{{SPORTKEY}}'==='pickleball';   // store: pickleball games are won by 2 (a loser on 10 → 12–10)
 function kScore(d){const tot=TOT();
   if(KRACE()){   // first to 6: winners have 6, tap the losers' games. Time called: both under 6, Golden Point winner wins.
     if(d.timed){if(d.s1===''||d.s2==='')return null;const a=Number(d.s1),b=Number(d.s2);if(a>=tot||b>=tot)return {err:`A team with ${tot} games already won — turn off “Time called”.`};if(a!==b)return {s1:a,s2:b,gp:0,w:a>b?1:2};if(!d.win)return {err:'Level — tap who won the match Golden Point.'};return {s1:a,s2:b,gp:d.win,w:d.win}}
-    if(!d.win||d.g==null)return null;const l=d.g;return d.win===1?{s1:tot,s2:l,gp:0,w:1}:{s1:l,s2:tot,gp:0,w:2}}
+    if(!d.win||d.g==null)return null;const l=d.g,W=BY2?Math.max(tot,l+2):tot;return d.win===1?{s1:W,s2:l,gp:0,w:1}:{s1:l,s2:W,gp:0,w:2}}
   if(d.timed){if(d.s1===''||d.s2==='')return null;const a=Number(d.s1),b=Number(d.s2);if(a+b>tot)return {err:`That’s more than ${tot} games.`};
     // time called: the point in progress is played out; more games wins the court, level goes to a Golden Point
     if(a!==b)return {s1:a,s2:b,gp:0,w:a>b?1:2};
@@ -637,7 +639,7 @@ function keeperFormHtml(r,m,id,res){
   const key=r.round+':'+m.court,nm=t=>esc(m.teams[t].map(p=>p.name).join(' & '));
   const tot=TOT(),d=kdraft[key]||(kdraft[key]={win:0,g:null,timed:false,s1:'',s2:''});
   const sc=kScore(d),half=Math.ceil(tot/2),gs=[];for(let g=half;g<=tot;g++)gs.push(g);
-  if(KRACE()){const prv=sc&&!sc.err?`Score: <b>${sc.s1} – ${sc.s2}</b>${sc.gp?' · ★ Golden Point':''}`:'',ls=[];for(let g=0;g<tot;g++)ls.push(g);
+  if(KRACE()){const prv=sc&&!sc.err?`Score: <b>${sc.s1} – ${sc.s2}</b>${sc.gp?' · ★ Golden Point':''}`:'',ls=[];for(let g=0;g<(BY2?tot+5:tot);g++)ls.push(g);
     return `<div class="kform" data-key="${key}" data-r="${r.round}" data-c="${m.court}"><div class="kh">★ Match ${r.round} · Court ${cno(m)} · first to ${tot}</div>
     ${d.timed?`<div class="kq">1 · Games when time was called</div><div class="kscore"><label>${nm(0)}<input inputmode="numeric" pattern="[0-9]*" data-k="s1" value="${esc(d.s1)}"></label><b>–</b><label>${nm(1)}<input inputmode="numeric" pattern="[0-9]*" data-k="s2" value="${esc(d.s2)}"></label></div><div class="muted small">Time called before a team reached ${tot}? A level game is decided by a Golden Point. Enter the games: more games wins. Level → one match Golden Point.</div><div class="gpq tgp" ${d.s1!==''&&d.s1===d.s2?'':'hidden'}><b>★ Level at ${esc(d.s1||0)}–${esc(d.s2||0)} — play one Golden Point</b><small class="muted">The team that last received serves, from the right box. The receiving team picks its receiver.</small><span>2 · Who won the Golden Point?</span><div class="kwin"><button type="button" data-kw="1" class="${d.win===1?'on':''}">${nm(0)}</button><button type="button" data-kw="2" class="${d.win===2?'on':''}">${nm(1)}</button></div><small class="muted">The Golden Point winners win the match.</small></div>`
       :`<div class="kq">1 · Who won the court (reached ${tot})?</div><div class="kwin"><button type="button" data-kw="1" class="${d.win===1?'on':''}">${nm(0)}</button><button type="button" data-kw="2" class="${d.win===2?'on':''}">${nm(1)}</button></div><div class="kq">2 · Games the losing team won</div><div class="kgames">${ls.map(g=>`<button type="button" data-kg="${g}" class="${d.g===g?'on':''}">${g}</button>`).join('')}</div>`}
