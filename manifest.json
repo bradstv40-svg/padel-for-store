@@ -1,7 +1,7 @@
 {
   "id": "/admin",
-  "name": "Padel Admin",
-  "short_name": "Padel Admin",
+  "name": "{{CLUB}} {{SPORT}} Admin",
+  "short_name": "{{SPORT}} Admin",
   "start_url": "/?view=admin",
   "scope": "/",
   "display": "standalone",

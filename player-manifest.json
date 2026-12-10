@@ -1,8 +1,8 @@
 {
   "id": "/player",
-  "name": "Padel",
-  "short_name": "Padel",
-  "description": "Line-ups, live scores and standings for your padel group",
+  "name": "{{CLUB}} {{SPORT}}",
+  "short_name": "{{SPORT}}",
+  "description": "Line-ups, live scores and standings for {{CLUB}} {{SPORT}}",
   "start_url": "/player.html",
   "scope": "/",
   "display": "standalone",

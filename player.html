@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1d1b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Padel"><link rel="manifest" href="/player-manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><title>{{CLUB}} Padel · Players</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#1d1d1b"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Padel"><link rel="manifest" href="/player-manifest.json"><link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/icon-180.png"><title>{{CLUB}} {{SPORT}} · Players</title>
 <style>
 :root{--ink:#1d1d1b;--muted:#6f6a60;--line:#e7e0d2;--paper:#f7f4ee;--card:#fff;--gold:#b8955a;--gold2:#c2a069;--goldbg:#fbf3e3;--green:#1f7a4d;--greenbg:#eaf6ef;--shadow:0 8px 26px #2a201012}
 *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-text-size-adjust:100%}
@@ -151,15 +151,15 @@ th[data-sort]{cursor:pointer;user-select:none}th.on{color:var(--green)}th.l,td.l
 .obphone{display:none}@media (min-width:900px){#onboard .ob-welcome .obphone{display:flex;align-items:center;gap:14px;margin:18px 0 4px}.obphone img{width:min(220px,14vw);aspect-ratio:540/1087;object-fit:cover;object-position:top;border:6px solid #000;border-radius:20px;box-shadow:0 10px 30px #0008;background:#fff}.obphone span{font-size:14px;color:#d8d2c6;max-width:15em}}
 body.noscore .kon{display:none!important}body:not(.noscore) .koff{display:none!important}.kno{display:inline-block;background:#6b4a12;color:#fff;font-weight:800;font-size:11px;border-radius:5px;padding:1px 5px;margin-right:5px;vertical-align:1px}
 </style></head><body><main class="wrap">
-<header><img src="/icon.svg" alt=""><div class="brand"><b>{{CLUBUP}}</b><span>PADEL · PLAYERS</span></div><div class="updated"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div></header>
-<div class="install hidden" id="install"><img src="/icon-180.png" alt=""><div><b>Get the {{CLUB}} Padel app</b><span id="installText"></span></div><button class="go hidden" id="installBtn" type="button">Install</button><button class="x" id="installX" type="button" aria-label="Dismiss">✕</button></div>
+<header><img src="/icon.svg" alt=""><div class="brand"><b>{{CLUBUP}}</b><span>{{SPORTUP}} · PLAYERS</span></div><div class="updated"><span class="dot" id="dot"></span><span id="updated">Loading…</span></div></header>
+<div class="install hidden" id="install"><img src="/icon-180.png" alt=""><div><b>Get the {{CLUB}} {{SPORT}} app</b><span id="installText"></span></div><button class="go hidden" id="installBtn" type="button">Install</button><button class="x" id="installX" type="button" aria-label="Dismiss">✕</button></div>
 <div class="me"><label for="me">Player</label><select id="me"><option value="">— pick your name —</option></select></div>
 <nav class="tabs"><button class="tab active" data-tab="lineup">My Court</button><button class="tab" data-tab="results">Today’s Results</button><button class="tab" data-tab="standings">Stats</button><button class="tab" data-tab="rulebook">Rules</button><button class="tab" data-tab="ask">💬 Ask</button></nav>
 <div id="pushBar" class="pushbar hidden" role="region" aria-label="Line-up alerts"></div>
 <section id="lineup"></section><section id="results" class="hidden"></section><section id="standings" class="hidden"></section><section id="rulebook" class="hidden"></section><section id="ask" class="hidden"></section>
 <footer>Line-ups and subs are set by the club admin. <span class="kon">Each court’s ★ scorekeeper enters the score.</span><span class="koff">Scores go on the paper score sheet at the courts; {{ADMINFIRST}} enters them.</span><br><span style="opacity:.6">App version 23 (v93)</span></footer>
 </main>
-<div id="rulesPage" class="hidden" role="dialog" aria-label="Court Rules"><div class="rpwrap rulesdoc"><header><img src="/icon.svg" alt=""><div class="brand"><b>{{CLUBUP}}</b><span>PADEL · PLAYERS</span></div></header><div class="hero"><small>2026–27 SEASON</small><h1>Before you play</h1><p>A quick read — it shows once. You can always find it under Court Rules.</p><a class="tourlink" href="/tour/" data-tourstart>▶ Watch the 4-minute app tour (with voice)</a><span class="tournote">Then practice with sample matches — you’ll come right back here.</span></div>
+<div id="rulesPage" class="hidden" role="dialog" aria-label="Court Rules"><div class="rpwrap rulesdoc"><header><img src="/icon.svg" alt=""><div class="brand"><b>{{CLUBUP}}</b><span>{{SPORTUP}} · PLAYERS</span></div></header><div class="hero"><small>2026–27 SEASON</small><h1>Before you play</h1><p>A quick read — it shows once. You can always find it under Court Rules.</p><a class="tourlink" href="/tour/" data-tourstart>▶ Watch the 4-minute app tour (with voice)</a><span class="tournote">Then practice with sample matches — you’ll come right back here.</span></div>
 
 <div class="card"><h2>Getting started</h2><ol>
 <li><b>Pick your name</b><span>See your partners, opponents and court — whether you are a substitute or have one<span class="kon">, and whether you are your court’s ★ scorekeeper</span>.</span><a class="seeit" href="/tour/#c4">👁 See it</a></li>
@@ -179,7 +179,7 @@ body.noscore .kon{display:none!important}body:not(.noscore) .koff{display:none!i
 </ol></div>
 
 <div class="card new"><h2>New this season</h2><ol>
-<li><b>All scoring is in the {{CLUB}} Padel app</b><span>Matches, games, partners and substitutes are set in advance.</span></li>
+<li><b>All scoring is in the {{CLUB}} {{SPORT}} app</b><span>Matches, games, partners and substitutes are set in advance.</span></li>
 <li><b>Everyone starts with a clean slate</b><span>At the start of the season every player’s ranking is the same. Your level is built from your wins and losses.</span></li>
 <li><b>Substitutes come from attendance</b><span>The more often you play, the less likely you are to be a sub.</span></li>
 <li><b>Each sub is matched to one player</b><span>In every match, a sub is assigned to a specific player. That player and their sub are paired to keep the matches as competitive as possible.</span></li>
@@ -198,15 +198,15 @@ body.noscore .kon{display:none!important}body:not(.noscore) .koff{display:none!i
 <div class="card contact"><h2>Dropouts &amp; player changes</h2><p>Text <b>{{ADMIN}}</b></p><a class="call" href="sms:{{PHONETEL}}">💬 Text {{PHONE}}</a></div>
 
 <button class="go" id="rulesGo" type="button">Got it — show my matches</button><div class="foot">Read these again anytime — tap <b>Court Rules</b> at the top of your matches.</div></div></div>
-<div id="scoreSheet" class="hidden" role="dialog" aria-label="Enter the score"><div class="sheetwrap"><div class="sheethead"><b>★ Enter the score</b><button type="button" data-sheetclose aria-label="Close">✕</button></div><div id="sheetBody"></div></div></div><div id="onboard" class="hidden" role="dialog" aria-label="Welcome to {{CLUB}} Padel">
+<div id="scoreSheet" class="hidden" role="dialog" aria-label="Enter the score"><div class="sheetwrap"><div class="sheethead"><b>★ Enter the score</b><button type="button" data-sheetclose aria-label="Close">✕</button></div><div id="sheetBody"></div></div></div><div id="onboard" class="hidden" role="dialog" aria-label="Welcome to {{CLUB}} {{SPORT}}">
  <section class="ob ob-welcome" id="obWelcome"><div class="obpic"><img class="obimg" src="/opening.jpg" alt=""><img class="obpad" id="obPaddle" src="/icon.svg" alt=""><canvas id="obFx"></canvas><button type="button" class="obpause" id="obPause" hidden>❚❚ Pause</button><button type="button" class="obgo" id="obStart">▶ Tap to begin</button></div><div class="obshade"></div>
-  <div class="obct"><div class="obsmall">{{CLUBUP}} PADEL</div><h1>Welcome to the<br>2026–27 season</h1><span class="obwhen">Monday &amp; Friday · 8:30 am</span>
+  <div class="obct"><div class="obsmall">{{CLUBUP}} {{SPORTUP}}</div><h1>Welcome to the<br>2026–27 season</h1><span class="obwhen">Monday &amp; Friday · 8:30 am</span>
   <p class="obcap" id="obCap" aria-live="polite"></p><div class="obphone" aria-hidden="true"><img src="/welcome-phone2.jpg" alt=""><span>Your court, partner and opponents, on your phone</span></div><button type="button" class="obnext hidden" id="obNext">Continue ›</button><button type="button" class="obskip" id="obSkip">Skip the welcome — go to the tour ›</button></div>
   <audio id="obAudio" preload="auto" src="/opening.mp3"></audio></section>
- <section class="ob ob-step hidden" id="obTour"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>{{CLUBUP}}</b><span>PADEL · PLAYERS</span></div></div>
+ <section class="ob ob-step hidden" id="obTour"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>{{CLUBUP}}</b><span>{{SPORTUP}} · PLAYERS</span></div></div>
   <div class="obstep">STEP 1 OF 2</div><h2>Take the tour</h2><p>Four minutes, with voice. Scan with your phone camera, or tap below.</p><img class="obqr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Ftour%2F" alt="QR code for the app tour"><div class="oburl">{{SITE}}/tour/</div>
   <a class="obgo gold" href="/tour/" data-obgo="tour">▶ Start the tour</a></section>
- <section class="ob ob-step hidden" id="obPractice"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>{{CLUBUP}}</b><span>PADEL · PLAYERS</span></div></div>
+ <section class="ob ob-step hidden" id="obPractice"><div class="obbrand"><img src="/icon.svg" alt=""><div><b>{{CLUBUP}}</b><span>{{SPORTUP}} · PLAYERS</span></div></div>
   <div class="obstep">STEP 2 OF 2</div><h2>Let’s practice</h2><p>Try the app with sample matches: a guide shows you each step. Nothing counts. When you tap ✓ Done, your QR code and link to the live app pop up.</p><img class="obqr" src="https://api.qrserver.com/v1/create-qr-code/?size=300x300&amp;margin=0&amp;data=https%3A%2F%2F{{SITE}}%2Ftour%2Fcourt.html" alt="QR code for the practice app"><div class="oburl">{{SITE}}/tour/court.html</div>
   <a class="obgo" href="/tour/court.html?guide=1">👆 Start practice</a></section>
 </div>
@@ -328,7 +328,7 @@ function renderRulebook(){
   <div class="card pushcard" id="pushCard"></div><div class="ask card" id="askCard"><h2>💬 Ask a question</h2><p class="muted small">About the app, our club rules or padel — you’ll get an answer right away.</p><form id="askForm"><textarea id="askQ" rows="2" placeholder="e.g. What happens if our match is tied 3–3?" aria-label="Your question"></textarea><button type="submit" class="ksave">Ask</button></form><div id="askA" class="askA hidden" role="status"></div></div>
   <input class="find" id="findRule" type="search" placeholder="🔍 Find a rule — e.g. golden, sub, rain, wall" aria-label="Find a rule">
   <div class="ctl"><button type="button" data-acc="open">Open all</button><button type="button" data-acc="shut">Close all</button></div>
-  <div class="rulesdoc" id="arRules"><div class="hero"><small>{{CLUBUP}} PADEL</small><h1>Court Rules</h1><p>How we play, score and keep matches moving.</p><button type="button" class="rvbtn" data-rv>🔊 Listen to the club rules</button></div>${parts}</div>
+  <div class="rulesdoc" id="arRules"><div class="hero"><small>{{CLUBUP}} {{SPORTUP}}</small><h1>Court Rules</h1><p>How we play, score and keep matches moving.</p><button type="button" class="rvbtn" data-rv>🔊 Listen to the club rules</button></div>${parts}</div>
   <div class="nohit hidden" id="noRule">No rule matches that — try another word.</div>
   <div class="card secondary" id="pplRules"><h2>Official PPL Rulebook</h2><div class="muted small">For anything not covered by the Court Rules. The Pro Padel League (PPL) plays by the official FIP Rules of Padel.</div>
     <a class="linkbtn" href="https://www.padelfip.com/wp-content/uploads/2025/12/FIP_Rules-of-Padel.pdf" target="_blank" rel="noopener"><i>📘</i><div><b>Official PPL Rulebook</b><span>FIP Rules of Padel · 2026 edition (PDF)</span></div></a>

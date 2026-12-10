@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>👑 King of the Hill · how to fill in the score sheet · {{CLUB}} Padel</title>
+<title>👑 King of the Hill · how to fill in the score sheet · {{CLUB}} {{SPORT}}</title>
 <meta name="theme-color" content="#13573f">
 <style>
 :root{--g:#13573f;--gold:#6b4a12;--line:#c2a069;--cream:#fbf3e3;--ink:#1f3b8a;--red:#a24b2c}
@@ -63,7 +63,7 @@
 .pv{display:inline-block;font:800 22px system-ui;color:#6b4a12;background:#fbf3e3;border:2px dashed #c2a069;border-radius:999px;padding:8px 20px}
 </style></head>
 <body><div id="wrap"><div id="stage">
-<div class="top"><div class="b">{{CLUBUP}} PADEL</div><div class="t">👑 King of the Hill</div></div>
+<div class="top"><div class="b">{{CLUBUP}} {{SPORTUP}}</div><div class="t">👑 King of the Hill</div></div>
 <div class="prog" id="prog"></div>
 <div id="view"><div id="sheet"></div></div>
 <div class="note" id="team">🤝 Tom’s partner: <span style="color:var(--g)">Dan</span><br>🎾 Opponents: <span style="color:var(--red)">Sam &amp; Mike</span></div>
@@ -90,7 +90,7 @@ function card(m,c){const [a,b]=PAIRS[c];let h=`<div class="kc" style="left:${col
         h+=`<div class="row" style="top:${rowY(t,r)}px"><span class="no">#${r+1}</span><span class="lab">${lab}</span><span class="wl">${nm?`<span class="hand" id="${id}">${nm}</span>`:''}</span></div>`}}
     const sv=SC[m]&&SC[m][c]?SC[m][c][t]:'';h+=`<div class="box" style="top:${t?112:42}px">${sv?`<span class="hand" id="s-m${m}-c${c}-t${t}">${sv}</span>`:''}</div>`}
   return h+`<div class="gp">Golden Pt:<i></i>Team 1<i></i>Team 2</div></div>`}
-let S='<div class="shd"><div class="l"><b>{{CLUBUP}}</b><span>PADEL</span></div><h1>👑 King of the Hill · courts &amp; scores<small>Monday · 4 matches · Courts 1, 2, 3</small></h1></div>';
+let S='<div class="shd"><div class="l"><b>{{CLUBUP}}</b><span>{{SPORTUP}}</span></div><h1>👑 King of the Hill · courts &amp; scores<small>Monday · 4 matches · Courts 1, 2, 3</small></h1></div>';
 S+='<div class="rbox" id="rbox"><div>⏱ <b>All 4 matches:</b> 20 minutes, first to 5 games</div><div>⚡ <b>Golden Point</b> for ties or when time is called</div><div>#️⃣ <b>Your number (#1 or #2) stays with you all day</b></div><div>✍ Find your line, write your name, then the games</div></div>';
 for(let m=1;m<=4;m++){S+=`<div class="ch${m===4?' m4':''}" style="left:${colX(m)}px;top:146px">MATCH ${m}<span>20 MIN · TO 5</span></div><div class="cw" style="left:${colX(m)}px;top:186px">${m===1?'Printed for you':'Write your name when Match '+(m-1)+' ends'}</div>`;
   if(m>1)S+=`<div class="go" style="left:${colX(m)-24}px;top:150px">➜</div>`;for(let c=1;c<=3;c++)S+=card(m,c)}

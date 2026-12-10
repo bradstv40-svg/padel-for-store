@@ -75,16 +75,22 @@ function readState() { const s = readStateRaw(); try { if (dayGuard(s)) writeUpd
 function writeUpdated(state) { state.updatedAt = now(); writeStateFile(state); return state; }
 // ---------- Club settings (store version): every club sets its own name, organizer, phone and location ----------
 const clubText = (v, max) => String(v == null ? '' : v).replace(/['`"\\<>${}]/g, m => (m === "'" ? '\u2019' : '')).replace(/\s+/g, ' ').trim().slice(0, max);
+const SPORTS = {   // store version: sports the app supports (2-on-2 court sports)
+  padel:      { name: 'Padel',           scoring: 'games',  target: 6,  winBy: 1, deciding: 'golden point' },
+  pickleball: { name: 'Pickleball',      scoring: 'points', target: 11, winBy: 2, deciding: 'win by 2' },
+  tennis:     { name: 'Tennis',          scoring: 'games',  target: 6,  winBy: 1, deciding: 'no-ad point' },
+  platform:   { name: 'Platform Tennis', scoring: 'games',  target: 6,  winBy: 1, deciding: 'no-ad point' }
+};
 function clubClean(c) {
   c = c && typeof c === 'object' ? c : {};
   const num = (v, lim) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && Math.abs(n) <= lim ? n : ''; };
-  return { name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+  return { sport: SPORTS[c.sport] ? c.sport : 'padel', name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
-const clubOf = s => clubClean(s && s.club);
+const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; return { ...c, sportName: sp.name, scoring: sp.scoring, target: sp.target, winBy: sp.winBy, deciding: sp.deciding }; };
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
 function fillClub(text, s, req) {
-  const c = clubOf(s), first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
-  return String(text).replace(/\{\{(CLUBUP|CLUB|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+  const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
+  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
 }
 
 function publicState(state) {
@@ -96,7 +102,7 @@ function publicState(state) {
 
 // ---------- "Ask a question": answered by Claude when ANTHROPIC_API_KEY is set on the server, otherwise from the club guide ----------
 const ASK_GUIDE = [
-  'The app: {{CLUB}} Padel player app at {{SITE}}/player.html. Matches are Monday and Friday at 8:30 am. {{ADMIN}} runs the group and designed the app.',
+  'The app: {{CLUB}} {{SPORT}} player app at {{SITE}}/player.html. Matches are Monday and Friday at 8:30 am. {{ADMIN}} runs the group and designed the app.',
   'Install: on iPhone open the link in Safari, tap Share then Add to Home Screen. On Android in Chrome tap Install. The app works on phones and computers.',
   'My Court tab: pick your name under Player (your phone remembers it). The green box shows the date, how many matches today, games per match and courts. Pick Match 1, 2 or 3 to see your court number, partner, your sub, opponents and the scorekeeper. Your team is always drawn at the bottom (YOUR SIDE), opponents at the top. Subs show next to the player they replace.',
   'Scorekeepers: every court in every match has one scorekeeper, marked with a star. The app picks them, usually the player with the highest attendance, and you keep score in every match you play that day, even as a sub. To enter a score: tap Enter the score, tap the team that won the court, tap the games the losing team won (the winners have 6), then Save score. Use Edit to fix a mistake. Scores go in one match at a time. Only the scorekeeper can enter that court\'s score. When the last court is saved, the day is saved to the stats automatically.',
@@ -186,7 +192,7 @@ function serveFile(req, res) {
     if (err) { res.writeHead(404); res.end('Not found'); return; }
     const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon', '.jpg': 'image/jpeg', '.css': 'text/css; charset=utf-8', '.webmanifest': 'application/manifest+json', '.mp4': 'video/mp4' };
     res.writeHead(200, { 'Content-Type': types[path.extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store' });
-    if (path.extname(file) === '.html') { let st = null; try { st = readStateRaw(); } catch {} res.end(fillClub(bytes.toString('utf8'), st, req)); return; }
+    if (['.html', '.json', '.webmanifest'].includes(path.extname(file))) { let st = null; try { st = readStateRaw(); } catch {} res.end(fillClub(bytes.toString('utf8'), st, req)); return; }
     res.end(bytes);
   });
 }
@@ -397,8 +403,8 @@ function dayGuard(s) { const t = localDate(); if (s.planned && s.planned.playedD
 function dropPub(s, sid) { if (!sid) return; setPubList(s, pubList(s).filter(e => e.scheduleId !== sid)); if (s.published && s.published.scheduleId === sid) s.published = pubList(s).find(e => e.scheduleId === s.scheduleId) || null; }
 function lineupMsg(snap) {
   const d = snap.date ? new Date(snap.date + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' }) : 'today';
-  if (snap.venue === 'indoor') return { title: '{{CLUB}} Padel · ☔ rain plan: indoor line-up', body: `${d}: an INDOOR line-up is posted. Open the player app and pick it under Game to see your court.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
-  return { title: '{{CLUB}} Padel · the line-up is out', body: `${d}: open the player app to see your court, partner and opponents.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
+  if (snap.venue === 'indoor') return { title: '{{CLUB}} {{SPORT}} · ☔ rain plan: indoor line-up', body: `${d}: an INDOOR line-up is posted. Open the player app and pick it under Game to see your court.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
+  return { title: '{{CLUB}} {{SPORT}} · the line-up is out', body: `${d}: open the player app to see your court, partner and opponents.`, url: '/player.html', tag: 'lineup-' + (snap.scheduleId || '') };
 }
 // NOTE: the server no longer clears Match Day when it starts or when the admin signs in.
 // Match Day is only cleared when the day is saved to Cumulative Stats.
@@ -444,7 +450,7 @@ const server = http.createServer(async (req, res) => {
       const PL = pubList(s), publishedList = PL.map(e => ({ ...fixNames(trimBench(liveFmt(e))), results: resFor(e), live: !!(s.scheduleId && s.scheduleId === e.scheduleId), rain: e.venue === 'indoor' || PL.some(x => x.date === e.date && x.scheduleId !== e.scheduleId) }));
       const slimTeam = t => (t || []).map(p => (p && p.guest ? { id: p.id, name: p.name, guest: p.guest } : { id: p.id, name: rosterName.get(p.id) || p.name }));
       return send(res, 200, {
-        club: clubOf(s).name + ' Padel', clubInfo: clubOf(s), updatedAt: s.updatedAt, today: localDate(), playerScoring: playerScoringOn(s), adminPlayerId: adminPlayerId(s), published: fixNames(trimBench(liveFmt(pub))), results, live: !!(pub && s.scheduleId && s.scheduleId === pub.scheduleId), publishedList,
+        club: clubOf(s).name + ' ' + clubOf(s).sportName, clubInfo: clubOf(s), updatedAt: s.updatedAt, today: localDate(), playerScoring: playerScoringOn(s), adminPlayerId: adminPlayerId(s), published: fixNames(trimBench(liveFmt(pub))), results, live: !!(pub && s.scheduleId && s.scheduleId === pub.scheduleId), publishedList,
         roster: s.roster.map(p => ({ id: p.id, name: p.name })),
         matches: s.cumulativeMatches.map(m => ({ date: m.date, round: m.round, court: m.court, courtNo: m.courtNo || m.court, teams: (m.teams || []).map(slimTeam), subs: m.subs || [], subbedOut: m.subbedOut || [], s1: m.s1, s2: m.s2, gp: Number(m.gp) || 0 }))
       });
@@ -461,7 +467,7 @@ const server = http.createServer(async (req, res) => {
       if (key !== REPORT_KEY) return send(res, 403, { error: 'Report key required' });
       const r = setupReport(readState()), P = r.players, day = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', timeZone: 'America/New_York' });
       const L = (t, a) => `${t} (${a.length}): ${a.length ? a.map(p => p.name).join(', ') : '—'}`;
-      const txt = [`{{CLUB}} Padel app set-up · ${day}`,
+      const txt = [`{{CLUB}} {{SPORT}} app set-up · ${day}`,
         `Practice done: ${P.filter(p => p.practiceAt).length} of ${P.length} · App opened: ${P.filter(p => p.liveAt).length} · On home screen: ${P.filter(p => p.homeAt).length} · Alerts on: ${P.filter(p => p.alerts).length}`,
         L('✓ Practice done + app opened', P.filter(p => p.practiceAt && p.liveAt)),
         L('Practice done, app not opened yet', P.filter(p => p.practiceAt && !p.liveAt)),
@@ -521,7 +527,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && url === '/api/admin/push-test') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
-      const n = await pushAll({ title: '{{CLUB}} Padel · test alert', body: 'Match-day alerts are working on this phone.', url: '/player.html', tag: 'test' });
+      const n = await pushAll({ title: '{{CLUB}} {{SPORT}} · test alert', body: 'Match-day alerts are working on this phone.', url: '/player.html', tag: 'test' });
       return send(res, 200, { ok: true, sent: n, phones: readPush().subs.length });
     }
     if (req.method === 'POST' && url === '/api/admin/publish') {
