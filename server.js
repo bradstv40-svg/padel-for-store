@@ -14,6 +14,20 @@ const REPORT_KEY = process.env.REPORT_KEY || crypto.randomBytes(16).toString('he
 const BUILD = '2026.11.18.4500';
 const ADMIN_PIN = process.env.PADEL_ADMIN_PIN || (process.env.NODE_ENV === 'production' ? '' : '2468');
 if (!ADMIN_PIN) throw new Error('Set PADEL_ADMIN_PIN before starting this app in production.');
+// store version: each group's admin creates their own password (kept as a salted hash in auth.json, never in the app data).
+// Until one is created, the server PIN still works. A recovery code, shown once, lets the admin reset a forgotten password.
+const AUTH_FILE = () => path.join(DATA_DIR, 'auth.json');
+const readAuth = () => { try { return JSON.parse(fs.readFileSync(AUTH_FILE(), 'utf8')); } catch { return null; } };
+const hashPw = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
+const sameHash = (a, b) => { try { return a.length === b.length && crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex')); } catch { return false; } };
+const newRecovery = () => Array.from({ length: 3 }, () => crypto.randomBytes(2).toString('hex').toUpperCase()).join('-');
+function saveAuth(password, recovery) {
+  const salt = crypto.randomBytes(16).toString('hex'), rsalt = crypto.randomBytes(16).toString('hex');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(AUTH_FILE(), JSON.stringify({ salt, hash: hashPw(password, salt), rsalt, rhash: hashPw(recovery.replace(/[^A-Z0-9]/gi, '').toUpperCase(), rsalt), at: new Date().toISOString() }));
+}
+function adminPassOK(pw) { const a = readAuth(); if (a && a.hash) return sameHash(hashPw(pw, a.salt), a.hash); return String(pw) === ADMIN_PIN; }
+const pwProblem = (p1, p2) => String(p1 || '').length < 6 ? 'Use at least 6 characters.' : String(p1) !== String(p2) ? 'The two passwords don’t match — type the same password twice.' : '';
 fs.mkdirSync(DATA_DIR, { recursive: true });
 
 const rosterSeed = [];   // a new club starts with an empty roster; the admin adds players
@@ -746,12 +760,34 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url === '/api/session') { const t = bearer(req); return send(res, 200, { admin: sessions.has(t), playerId: playerSessions.get(t) || null }); }
 
+    if (req.method === 'GET' && url === '/api/admin/status') return send(res, 200, { hasPassword: !!(readAuth() || {}).hash });
+    if (req.method === 'POST' && (url === '/api/admin/create' || url === '/api/admin/recover' || url === '/api/admin/change-password')) {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
+      const rec = pinFails.get(ip) || { n: 0, until: 0 };
+      if (rec.until > t) return send(res, 429, { error: `Too many tries. Try again in ${Math.ceil((rec.until - t) / 60000)} minute(s).` });
+      const q = await bodyJson(req, 4000), a = readAuth();
+      const bad = pwProblem(q.password, q.password2); if (bad) return send(res, 400, { error: bad });
+      if (url.endsWith('create') && a && a.hash) return send(res, 409, { error: 'An admin password already exists. Sign in, or tap “Forgot password?”.' });
+      if (url.endsWith('recover')) {
+        const code = String(q.code || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
+        const ok = (a && a.rhash && sameHash(hashPw(code, a.rsalt), a.rhash)) || (code && code === String(ADMIN_PIN).toUpperCase() && !!process.env.PADEL_ADMIN_PIN);
+        if (!ok) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: 'That recovery code isn’t right. Check it and try again.' }); }
+      }
+      if (url.endsWith('change-password')) {
+        if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
+        if (!adminPassOK(q.current)) return send(res, 401, { error: 'Your current password isn’t right.' });
+      }
+      pinFails.delete(ip);
+      const recovery = newRecovery(); saveAuth(String(q.password), recovery);
+      sessions.clear(); const token = crypto.randomBytes(24).toString('hex'); sessions.add(token); saveSessions();   // everyone else is signed out
+      return send(res, 200, { token, recovery });
+    }
     if (req.method === 'POST' && url === '/api/admin/unlock') {
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
       const rec = pinFails.get(ip) || { n: 0, until: 0 };
       if (rec.until > t) return send(res, 429, { error: `Too many wrong PINs. Try again in ${Math.ceil((rec.until - t) / 60000)} minute(s).` });
       const input = await bodyJson(req, 20000);
-      if (String(input.pin) !== ADMIN_PIN) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: 'Incorrect admin PIN' }); }
+      if (!adminPassOK(input.pin)) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: readAuth() ? 'Wrong password. Try again, or tap “Forgot password?”.' : 'Incorrect admin PIN' }); }
       pinFails.delete(ip);
       const token = crypto.randomBytes(24).toString('hex');
       sessions.add(token); saveSessions();
@@ -797,7 +833,7 @@ const server = http.createServer(async (req, res) => {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const input = await bodyJson(req, 20000), date = String(input.date || '');
       if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return send(res, 400, { error: 'Invalid date.' });
-      if (String(input.pin) !== ADMIN_PIN) return send(res, 403, { error: 'Incorrect admin PIN — the future date was not approved.' });
+      if (!adminPassOK(input.pin)) return send(res, 403, { error: 'Incorrect admin password — the future date was not approved.' });
       const s = readState(); s.approvedFutureDate = date; writeUpdated(s);
       return send(res, 200, { ok: true, date, updatedAt: s.updatedAt });
     }
@@ -814,7 +850,7 @@ const server = http.createServer(async (req, res) => {
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
       const rec = pinFails.get(ip) || { n: 0, until: 0 };
       if (rec.until > t) return page('Locked', `<p class="err">Too many wrong PINs. Try again in ${Math.ceil((rec.until - t) / 60000)} min.</p>`);
-      if (q.get('k') !== key && String(q.get('pin') || '').trim() !== ADMIN_PIN) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return page('PIN', '<p class="err">Wrong admin PIN in the link.</p>'); }
+      if (q.get('k') !== key && !adminPassOK(String(q.get('pin') || '').trim())) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return page('PIN', '<p class="err">Wrong admin PIN in the link.</p>'); }
       pinFails.delete(ip);
       const s = readState(), W = watchKit(s), home = `/w?k=${key}`;
       const m = q.get('m'), o = q.get('o'), act = q.get('a'), yes = q.get('y') === '1';
