@@ -89,7 +89,7 @@ function clubClean(c) {
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(c.time || '')) ? String(c.time) : '',
     sessionMins: Math.min(300, Math.max(0, Math.round(Number(c.sessionMins) || 0))),
     groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
-    venueName: clubText(c.venueName, 60), city: clubText(c.city, 60),
+    venueName: clubText(c.venueName, 60), city: clubText(c.city, 60), zip: String(c.zip == null ? '' : c.zip).replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 10),
     setupDone: c.setupDone === true, hasLogo: c.hasLogo === true, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
 const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; return { ...c, sportName: sp.name, scoring: sp.scoring, target: sp.target, winBy: sp.winBy, deciding: sp.deciding }; };
@@ -102,6 +102,15 @@ function sportColors(text, s) {
   if (!pal) return text;
   return String(text).replace(/#(155d49|17604a|13573f|153f30|1f7a4d|3fb67a|1d3327|eaf6ef|bfe3cc|dfe8e3|f4f7f3|d9ef9d)/gi, m => pal[m.toLowerCase()] || m);
 }
+async function zipLookup(zip) {
+  try {
+    const us = /^\d{5}$/.test(zip), ctl = new AbortController(), t = setTimeout(() => ctl.abort(), 5000);
+    const r = await fetch('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json' + (us ? '&countryCode=US' : '') + '&name=' + encodeURIComponent(zip), { signal: ctl.signal });
+    clearTimeout(t);
+    const g = ((await r.json()) || {}).results; const x = g && g[0];
+    return x ? { lat: Math.round(x.latitude * 1000) / 1000, lon: Math.round(x.longitude * 1000) / 1000, city: [x.name, x.admin1].filter(Boolean).join(', ') } : null;
+  } catch { return null; }
+}
 function fillClub(text, s, req) {
   const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
   return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
@@ -110,7 +119,7 @@ function fillClub(text, s, req) {
 function publicState(state) {
   const copy = JSON.parse(JSON.stringify(state));
   delete copy.lastCommit;
-  (function hide(v) { if (Array.isArray(v)) return v.forEach(hide); if (v && typeof v === 'object') { delete v.playerCode; delete v.tier; delete v.email; Object.values(v).forEach(hide); } })(copy);
+  (function hide(v) { if (Array.isArray(v)) return v.forEach(hide); if (v && typeof v === 'object') { delete v.playerCode; delete v.tier; delete v.email; delete v.phone; delete v.contact; delete v.age; Object.values(v).forEach(hide); } })(copy);
   return copy;
 }
 
@@ -453,7 +462,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/api/club') { const st = readState(); return send(res, 200, { ...clubOf(st), adminPlayerId: Number(st.adminPlayerId) || 0 }); }
     if (req.method === 'POST' && url === '/api/admin/club') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
-      const input = await bodyJson(req, 5000), st = readState(); st.club = clubClean({ ...input, hasLogo: !!(st.club && st.club.hasLogo) });
+      const input = await bodyJson(req, 5000), st = readState(), prev = clubClean(st.club);
+      st.club = clubClean({ ...prev, ...input, hasLogo: prev.hasLogo });
+      // the ZIP code decides where the weather comes from (looked up once, when it changes)
+      if (st.club.zip && (st.club.zip !== prev.zip || st.club.lat === '')) {
+        const g = await zipLookup(st.club.zip);
+        if (g) st.club = clubClean({ ...st.club, lat: g.lat, lon: g.lon, city: g.city || st.club.city });
+      } else if (!st.club.zip) st.club = clubClean({ ...st.club, lat: '', lon: '' });
       // setup questionnaire: also sets the app's match settings
       if (input.setup && typeof input.setup === 'object') {
         const q = input.setup, n = (v, lo, hi) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
@@ -465,7 +480,7 @@ const server = http.createServer(async (req, res) => {
       }
       if ('adminPlayerId' in input) { const id = Number(input.adminPlayerId) || 0; st.adminPlayerId = st.roster.some(p => p.id === id) ? id : 0; }
       writeUpdated(st);
-      return send(res, 200, { ok: true, club: st.club, adminPlayerId: st.adminPlayerId || 0 });
+      return send(res, 200, { ok: true, club: clubOf(st), adminPlayerId: st.adminPlayerId || 0 });
     }
     if (req.method === 'GET' && url === '/api/state') { const s = readState(); return send(res, 200, isAdmin(req) ? s : publicState(s)); }
 
