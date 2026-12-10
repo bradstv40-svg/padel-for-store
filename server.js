@@ -84,7 +84,13 @@ const SPORTS = {   // store version: sports the app supports (2-on-2 court sport
 function clubClean(c) {
   c = c && typeof c === 'object' ? c : {};
   const num = (v, lim) => { const n = Number(v); return v !== '' && v != null && Number.isFinite(n) && Math.abs(n) <= lim ? n : ''; };
-  return { sport: SPORTS[c.sport] ? c.sport : 'padel', name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', schedule: clubText(c.schedule, 40) || 'Match day', phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+  return { sport: SPORTS[c.sport] ? c.sport : 'padel', name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', schedule: clubText(c.schedule, 40) || 'Match day',
+    days: (Array.isArray(c.days) ? c.days : []).filter(d => ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].includes(d)).filter((d, i, a) => a.indexOf(d) === i),
+    time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(c.time || '')) ? String(c.time) : '',
+    sessionMins: Math.min(300, Math.max(0, Math.round(Number(c.sessionMins) || 0))),
+    groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
+    venueName: clubText(c.venueName, 60), city: clubText(c.city, 60),
+    setupDone: c.setupDone === true, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
 const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; return { ...c, sportName: sp.name, scoring: sp.scoring, target: sp.target, winBy: sp.winBy, deciding: sp.deciding }; };
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
@@ -431,6 +437,15 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'POST' && url === '/api/admin/club') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const input = await bodyJson(req, 5000), st = readState(); st.club = clubClean(input);
+      // setup questionnaire: also sets the app's match settings
+      if (input.setup && typeof input.setup === 'object') {
+        const q = input.setup, n = (v, lo, hi) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
+        if (n(q.courts, 1, 12) != null) st.courts = n(q.courts, 1, 12);
+        if (n(q.rounds, 1, 8) != null) st.rounds = n(q.rounds, 1, 8);
+        if ([20, 25, 30, 35, 40, 45].includes(Number(q.matchMins))) st.matchMins = Number(q.matchMins);
+        if (typeof q.playerScoring === 'boolean') st.playerScoring = q.playerScoring;
+        if (q.venue === 'indoor' || q.venue === 'outdoor') st.venue = q.venue;
+      }
       if ('adminPlayerId' in input) { const id = Number(input.adminPlayerId) || 0; st.adminPlayerId = st.roster.some(p => p.id === id) ? id : 0; }
       writeUpdated(st);
       return send(res, 200, { ok: true, club: st.club, adminPlayerId: st.adminPlayerId || 0 });
