@@ -90,7 +90,7 @@ function clubClean(c) {
     sessionMins: Math.min(300, Math.max(0, Math.round(Number(c.sessionMins) || 0))),
     groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
     venueName: clubText(c.venueName, 60), city: clubText(c.city, 60),
-    setupDone: c.setupDone === true, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
+    setupDone: c.setupDone === true, hasLogo: c.hasLogo === true, phone: clubText(c.phone, 30).replace(/[^0-9+()\-. ]/g, ''), lat: num(c.lat, 90), lon: num(c.lon, 180) };
 }
 const clubOf = s => { const c = clubClean(s && s.club), sp = SPORTS[c.sport]; return { ...c, sportName: sp.name, scoring: sp.scoring, target: sp.target, winBy: sp.winBy, deciding: sp.deciding }; };
 const siteHost = req => String((req && (req.headers['x-forwarded-host'] || req.headers.host)) || process.env.PUBLIC_HOST || 'localhost').split(',')[0].trim().replace(/[^a-zA-Z0-9.:\-]/g, '');
@@ -104,7 +104,7 @@ function sportColors(text, s) {
 }
 function fillClub(text, s, req) {
   const c = clubOf(s), sport = c.sportName, first = c.admin.split(' ')[0] || c.admin, tel = c.phone.replace(/[^0-9+]/g, '');
-  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
+  return String(text).replace(/\{\{(CLUBUP|CLUB|SPORTUP|SPORT|SCHEDULE|LOGOCSS|GROUPCSS|ADMINFIRST|ADMIN|PHONETEL|PHONE|SITE|LAT|LON)\}\}/g, (m, k) => ({ CLUBUP: c.name.toUpperCase(), CLUB: c.name, SPORTUP: sport.toUpperCase(), SPORT: sport, SCHEDULE: c.schedule, LOGOCSS: c.hasLogo ? '' : 'display:none', GROUPCSS: (c.name === 'My Club' && !c.hasLogo) ? 'display:none' : '', ADMINFIRST: first, ADMIN: c.admin, PHONETEL: tel, PHONE: c.phone || 'the organizer', SITE: siteHost(req), LAT: String(c.lat), LON: String(c.lon) })[k]);
 }
 
 function publicState(state) {
@@ -433,10 +433,27 @@ const server = http.createServer(async (req, res) => {
 
     if (req.method === 'GET' && url === '/api/health') return send(res, 200, { app: 'courtwise-padel-matchmaker', build: BUILD });
 
+    // store version: the group's own logo (uploaded by the admin, kept with the data)
+    if (req.method === 'GET' && url === '/club-logo.png') {
+      const lf = path.join(DATA_DIR, 'club-logo.png');
+      if (!fs.existsSync(lf)) { res.writeHead(404, { 'Cache-Control': 'no-store' }); return res.end(); }
+      res.writeHead(200, { 'Content-Type': 'image/png', 'Cache-Control': 'no-cache' }); return res.end(fs.readFileSync(lf));
+    }
+    if (req.method === 'POST' && url === '/api/admin/logo') {
+      if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
+      const input = await bodyJson(req, 700000), lf = path.join(DATA_DIR, 'club-logo.png'), st = readState();
+      if (input.remove) { try { fs.unlinkSync(lf); } catch {} st.club = clubClean({ ...st.club, hasLogo: false }); writeUpdated(st); return send(res, 200, { ok: true, hasLogo: false }); }
+      const m = /^data:image\/png;base64,([A-Za-z0-9+/=]+)$/.exec(String(input.png || ''));
+      const buf = m ? Buffer.from(m[1], 'base64') : null;
+      if (!buf || buf.length > 500000 || buf.slice(0, 8).toString('hex') !== '89504e470d0a1a0a') return send(res, 400, { error: 'Please choose a picture file (PNG or JPG).' });
+      fs.mkdirSync(DATA_DIR, { recursive: true }); fs.writeFileSync(lf, buf);
+      st.club = clubClean({ ...st.club, hasLogo: true }); writeUpdated(st);
+      return send(res, 200, { ok: true, hasLogo: true });
+    }
     if (req.method === 'GET' && url === '/api/club') { const st = readState(); return send(res, 200, { ...clubOf(st), adminPlayerId: Number(st.adminPlayerId) || 0 }); }
     if (req.method === 'POST' && url === '/api/admin/club') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
-      const input = await bodyJson(req, 5000), st = readState(); st.club = clubClean(input);
+      const input = await bodyJson(req, 5000), st = readState(); st.club = clubClean({ ...input, hasLogo: !!(st.club && st.club.hasLogo) });
       // setup questionnaire: also sets the app's match settings
       if (input.setup && typeof input.setup === 'object') {
         const q = input.setup, n = (v, lo, hi) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
