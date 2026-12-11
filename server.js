@@ -101,6 +101,7 @@ function clubClean(c) {
   return { sport: SPORTS[c.sport] ? c.sport : 'padel', name: clubText(c.name, 60) || 'My Club', admin: clubText(c.admin, 60) || 'the organizer', schedule: clubText(c.schedule, 40) || 'Match day',
     days: (Array.isArray(c.days) ? c.days : []).filter(d => ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].includes(d)).filter((d, i, a) => a.indexOf(d) === i),
     time: /^([01]\d|2[0-3]):[0-5]\d$/.test(String(c.time || '')) ? String(c.time) : '',
+    times: c.times && typeof c.times === 'object' ? Object.fromEntries(Object.entries(c.times).filter(([d, t]) => ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].includes(d) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(t)))) : {},
     sessionMins: Math.min(300, Math.max(0, Math.round(Number(c.sessionMins) || 0))),
     groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
     venueName: clubText(c.venueName, 60), city: clubText(c.city, 60), zip: String(c.zip == null ? '' : c.zip).replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 10),
