@@ -518,7 +518,7 @@ const server = http.createServer(async (req, res) => {
         next = initialState();
         if (adding && q.copyPlayers) next.roster = st.roster.map(p => ({ id: p.id, name: p.name, phone: p.phone, email: p.email, contact: p.contact, age: p.age, playerCode: p.playerCode, tier: '', rating: 0, invited: 0, attended: 0, available: true }));
         const sp = SPORTS[to]; next.games = sp.target; next.matchFormat = 'race';
-        next.courts = st.courts; next.matchMins = st.matchMins; next.venue = st.venue; next.playerScoring = st.playerScoring;
+        next.courts = st.courts; next.matchMins = st.matchMins; next.venue = st.venue; next.playerScoring = st.playerScoring; next.scoreMode = st.scoreMode;
       }
       const r = rules[to] || { decider: '', by2: null };
       next.club = clubClean({ ...st.club, sport: to, sports: adding ? [...c.sports, to] : c.sports, rules, decider: r.decider, by2: r.by2 });
@@ -601,6 +601,7 @@ const server = http.createServer(async (req, res) => {
         if (n(q.rounds, 1, 8) != null) st.rounds = n(q.rounds, 1, 8);
         if ([20, 25, 30, 35, 40, 45].includes(Number(q.matchMins))) st.matchMins = Number(q.matchMins);
         if (typeof q.playerScoring === 'boolean') st.playerScoring = q.playerScoring;
+        if (['admin', 'players', 'switch'].includes(q.scoreMode)) st.scoreMode = q.scoreMode;
         if (q.venue === 'indoor' || q.venue === 'outdoor') st.venue = q.venue;
       }
       if ('adminPlayerId' in input) { const id = Number(input.adminPlayerId) || 0; st.adminPlayerId = st.roster.some(p => p.id === id) ? id : 0; }
