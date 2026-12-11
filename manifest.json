@@ -2,7 +2,7 @@
   "id": "/admin",
   "name": "Courtwise Admin",
   "short_name": "Courtwise Admin",
-  "start_url": "/?view=admin",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#f4f7f3",
