@@ -530,15 +530,7 @@ const server = http.createServer(async (req, res) => {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const q = await bodyJson(req, 2000);
       if (String(q.confirm || '').trim().toUpperCase() !== 'START OVER') return send(res, 400, { error: 'Type START OVER to confirm.' });
-      const old = readState(), stamp = now().replace(/[:.]/g, '-');
-      fs.mkdirSync(DATA_DIR, { recursive: true });
-      fs.writeFileSync(path.join(DATA_DIR, `padel-data.before-start-over-${stamp}.json`), JSON.stringify(old, null, 2));
-      try { fs.unlinkSync(path.join(DATA_DIR, 'club-logo.png')); } catch {}
-      for (const k of Object.keys(SPORTS)) { try { if (fs.existsSync(sportFile(k))) fs.renameSync(sportFile(k), path.join(DATA_DIR, `sport-${k}.before-start-over-${stamp}.json`)); } catch {} }
-      const fresh = normalize(initialState()); fresh.club = clubClean({}); fresh.joinRequests = [];
-      writeUpdated(fresh);
-      try { if (fs.existsSync(AUTH_FILE())) fs.renameSync(AUTH_FILE(), path.join(DATA_DIR, `auth.before-start-over-${stamp}.json`)); } catch {}
-      sessions.clear(); playerSessions.clear(); saveSessions();
+      const stamp = factoryReset();
       return send(res, 200, { ok: true, backup: `padel-data.before-start-over-${stamp}.json` });
     }
     if (req.method === 'POST' && url === '/api/admin/logo') {
@@ -1143,6 +1135,27 @@ const server = http.createServer(async (req, res) => {
     console.log('Repair 25: Oct 30 courts put back from', from);
   } catch (e) { console.error('Repair 25 failed:', e.message); }
 })();
+// Factory reset: back to a just-downloaded app (no group, no password). Everything is copied aside first.
+function factoryReset() {
+  const old = readState(), stamp = now().replace(/[:.]/g, '-');
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+  fs.writeFileSync(path.join(DATA_DIR, `padel-data.before-start-over-${stamp}.json`), JSON.stringify(old, null, 2));
+  try { fs.unlinkSync(path.join(DATA_DIR, 'club-logo.png')); } catch {}
+  for (const k of Object.keys(SPORTS)) { try { if (fs.existsSync(sportFile(k))) fs.renameSync(sportFile(k), path.join(DATA_DIR, `sport-${k}.before-start-over-${stamp}.json`)); } catch {} }
+  const fresh = normalize(initialState()); fresh.club = clubClean({}); fresh.joinRequests = [];
+  writeUpdated(fresh);
+  try { if (fs.existsSync(AUTH_FILE())) fs.renameSync(AUTH_FILE(), path.join(DATA_DIR, `auth.before-start-over-${stamp}.json`)); } catch {}
+  sessions.clear(); playerSessions.clear(); saveSessions();
+  return stamp;
+}
+// Testing: put a file called reset.txt (any new word inside) next to server.js and deploy — the app starts brand new once.
+try {
+  const rf = path.join(ROOT, 'reset.txt'), done = path.join(DATA_DIR, 'reset-applied.txt');
+  const want = fs.existsSync(rf) ? fs.readFileSync(rf, 'utf8').trim() : '';
+  const had = fs.existsSync(done) ? fs.readFileSync(done, 'utf8').trim() : '';
+  if (want && want !== had) { factoryReset(); fs.writeFileSync(done, want); console.log('reset.txt: app reset to brand new (' + want + ')'); }
+} catch (e) { console.log('reset.txt check failed:', e.message); }
+
 server.listen(PORT, '0.0.0.0', () => {
   console.log(`Padel club app ${BUILD} is running on port ${PORT}`);
   console.log(`Desktop: http://localhost:${PORT}`);
