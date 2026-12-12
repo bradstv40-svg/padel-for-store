@@ -534,6 +534,19 @@ const server = http.createServer(async (req, res) => {
       const stamp = factoryReset();
       return send(res, 200, { ok: true, backup: `padel-data.before-start-over-${stamp}.json` });
     }
+    // TEST APP ONLY: when a file called test-mode.txt sits next to server.js, every fresh open of the app
+    // starts brand new, like a first download (no group, no password, no players). Delete test-mode.txt for the store release.
+    if (req.method === 'POST' && url === '/api/test/fresh-open') {
+      if (!fs.existsSync(path.join(ROOT, 'test-mode.txt'))) return send(res, 404, { error: 'Not in test mode' });
+      const stamp = factoryReset();
+      try {   // keep only the 5 newest copies made by fresh opens, so the disk doesn't fill up
+        const olds = fs.readdirSync(DATA_DIR).filter(n => n.includes('.before-start-over-')).sort();
+        const stamps = [...new Set(olds.map(n => n.split('.before-start-over-')[1]))].sort();
+        const drop = new Set(stamps.slice(0, Math.max(0, stamps.length - 5)));
+        for (const n of olds) if (drop.has(n.split('.before-start-over-')[1])) fs.unlinkSync(path.join(DATA_DIR, n));
+      } catch {}
+      return send(res, 200, { ok: true, fresh: true, stamp });
+    }
     if (req.method === 'POST' && url === '/api/admin/logo') {
       if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
       const input = await bodyJson(req, 700000), lf = path.join(DATA_DIR, 'club-logo.png'), st = readState();
