@@ -185,7 +185,7 @@ let KOTH_MINS = 20;
 const KOTH_GUIDE = n => `TODAY IS KING OF THE HILL: 4 matches, each ${KOTH_MINS} minutes, first team to ${n} games. Golden Point rules apply for ties or when time is called. Match 1 is set by % wins (best 4 on the top court). Each player gets a number, #1 or #2, on the score sheet and keeps it all day; every team is one #1 and one #2. After each match the WINNERS MOVE UP one court and the LOSERS MOVE DOWN one court (top-court winners stay, bottom-court losers stay). On the paper score sheet each player writes his name on the line for the next match that matches his result and number, e.g. 'Ct 2 winner #1'. On each court Team 1 = the #1 from the first pair + the #2 from the second pair, Team 2 = the #1 from the second pair + the #2 from the first pair. A sub and the player he subbed for swap in the next match (the sub takes his spot and number). The winning team on the top court in Match 4 are the Kings of the Hill.`;
 function formatGuide(s) {
   const n = scoreTotal(s), race = isRace(s), h = n / 2;
-  if (s.koth) { KOTH_MINS = Number(s.matchMins) >= 20 && Number(s.matchMins) <= 45 ? Number(s.matchMins) : 20; return KOTH_GUIDE(n); }
+  if (s.koth) { KOTH_MINS = Number(s.matchMins) >= 1 && Number(s.matchMins) <= 50 ? Number(s.matchMins) : 20; return KOTH_GUIDE(n); }
   if (race) return `Match format (set by {{ADMINFIRST}} in the admin app, currently FIRST TEAM TO ${n} GAMES): the first team to win ${n} games wins the match. There are no ties: one team always reaches ${n} (${n}-0 up to ${n}-${n - 1}). Court time stays 25 minutes per match. If time is called before a team reaches ${n}: finish the point you are playing. If the game is then level, a Golden Point decides that game: the team that was serving keeps serving, from the box it would normally serve from. Then the team with more games wins the match (e.g. 4-3). If that leaves the games level (e.g. 4-4), including when the game Golden Point levels them, play ONE more Golden Point to decide the match: the team that last received now serves, serving from the right box. On every Golden Point the receiving team chooses which of its players receives the serve. The score stays as played. In the rankings a match Golden Point counts as half a game. {{ADMINFIRST}} can also set the format to first to 5 or first to 6 games, or best of 6 games (6 games in all).`;
   return `Match format (set by {{ADMINFIRST}} in the admin app, currently BEST OF ${n} GAMES): play ${n} games in all; the team with more games wins (e.g. 4-2).${Number.isInteger(h) ? ` If it ends ${h}-${h}, one Golden Point decides the match.` : ''} Court time stays 25 minutes per match. If time is called first: finish the point you are playing; not level → the score stands and more games wins; level → a Golden Point decides the match. On every Golden Point the receiving team chooses which of its players receives the serve. In the rankings a match Golden Point counts as half a game. {{ADMINFIRST}} can also set the format to first to 5 or first to 6 games.`;
 }
@@ -540,8 +540,9 @@ const server = http.createServer(async (req, res) => {
       const stamp = factoryReset();
       return send(res, 200, { ok: true, backup: `padel-data.before-start-over-${stamp}.json` });
     }
-    // TEST APP ONLY: when a file called test-mode.txt sits next to server.js, every fresh open of the app
-    // starts brand new, like a first download (no group, no password, no players). Delete test-mode.txt for the store release.
+    // TEST APP ONLY (needs test-mode.txt next to server.js): the 🧪 "Start the test over" link on the welcome screen
+    // makes the app brand new, like a first download (no group, no password, no players). Delete test-mode.txt for the store release.
+    if (req.method === 'GET' && url === '/api/test/mode') return send(res, 200, { test: fs.existsSync(path.join(ROOT, 'test-mode.txt')) });
     if (req.method === 'POST' && url === '/api/test/fresh-open') {
       if (!fs.existsSync(path.join(ROOT, 'test-mode.txt'))) return send(res, 404, { error: 'Not in test mode' });
       const stamp = factoryReset();
@@ -616,9 +617,9 @@ const server = http.createServer(async (req, res) => {
       // setup questionnaire: also sets the app's match settings
       if (input.setup && typeof input.setup === 'object') {
         const q = input.setup, n = (v, lo, hi) => { const x = Math.round(Number(v)); return Number.isFinite(x) && x >= lo && x <= hi ? x : null; };
-        if (n(q.courts, 1, 12) != null) st.courts = n(q.courts, 1, 12);
+        if (n(q.courts, 1, 50) != null) st.courts = n(q.courts, 1, 50);
         if (n(q.rounds, 1, 8) != null) st.rounds = n(q.rounds, 1, 8);
-        if ([20, 25, 30, 35, 40, 45].includes(Number(q.matchMins))) st.matchMins = Number(q.matchMins);
+        if (n(q.matchMins, 1, 50) != null) st.matchMins = n(q.matchMins, 1, 50);
         if (typeof q.playerScoring === 'boolean') st.playerScoring = q.playerScoring;
         if (['admin', 'players', 'switch'].includes(q.scoreMode)) st.scoreMode = q.scoreMode;
         if (q.venue === 'indoor' || q.venue === 'outdoor') st.venue = q.venue;
