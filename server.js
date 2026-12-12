@@ -112,6 +112,7 @@ function clubClean(c) {
     groupSize: Math.min(200, Math.max(0, Math.round(Number(c.groupSize) || 0))),
     venueName: clubText(c.venueName, 60), city: clubText(c.city, 60), zip: String(c.zip == null ? '' : c.zip).replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 10),
     multiLoc: c.multiLoc === true,
+    setting: ['indoor', 'outdoor', 'both'].includes(c.setting) ? c.setting : '',
     locations: (Array.isArray(c.locations) ? c.locations : []).slice(0, 20).map(l => ({ name: clubText(l && l.name, 60), zip: String(l && l.zip != null ? l.zip : '').replace(/[^0-9A-Za-z \-]/g, '').trim().slice(0, 10) })).filter(l => l.name || l.zip),
     setupDone: c.setupDone === true, hasLogo: c.hasLogo === true,
     decider: ['golden', 'noad', 'rally', 'tiebreak'].includes(c.decider) ? c.decider : '', by2: c.by2 === true || c.by2 === false ? c.by2 : null,
