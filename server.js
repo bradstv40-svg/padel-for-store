@@ -21,10 +21,16 @@ const readAuth = () => { try { return JSON.parse(fs.readFileSync(AUTH_FILE(), 'u
 const hashPw = (pw, salt) => crypto.scryptSync(String(pw), salt, 32).toString('hex');
 const sameHash = (a, b) => { try { return a.length === b.length && crypto.timingSafeEqual(Buffer.from(a, 'hex'), Buffer.from(b, 'hex')); } catch { return false; } };
 const newRecovery = () => Array.from({ length: 3 }, () => crypto.randomBytes(2).toString('hex').toUpperCase()).join('-');
-function saveAuth(password, recovery) {
-  const salt = crypto.randomBytes(16).toString('hex'), rsalt = crypto.randomBytes(16).toString('hex');
+// Step 3 (Dec 12): a security question (picked from 5) lets the admin reset a forgotten password.
+const SEC_QS = ["What was your mother’s maiden name?", "What was the name of your high school?", "What was the name of your first pet?", "In what city were you born?", "What was the make of your first car?"];
+const normAns = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[^a-z0-9]/g, '');
+const resetTickets = new Map();   // one-time pass from a right answer to the reset page (10 minutes)
+function saveAuth(password, recovery, sec) {
+  const old = readAuth() || {}, salt = crypto.randomBytes(16).toString('hex'), rsalt = crypto.randomBytes(16).toString('hex');
+  let qx = { q: old.q, qsalt: old.qsalt, qhash: old.qhash };   // keep the question unless a new one is given
+  if (sec) { const qsalt = crypto.randomBytes(16).toString('hex'); qx = { q: sec.q, qsalt, qhash: hashPw(normAns(sec.answer), qsalt) }; }
   fs.mkdirSync(DATA_DIR, { recursive: true });
-  fs.writeFileSync(AUTH_FILE(), JSON.stringify({ salt, hash: hashPw(password, salt), rsalt, rhash: hashPw(recovery.replace(/[^A-Z0-9]/gi, '').toUpperCase(), rsalt), at: new Date().toISOString() }));
+  fs.writeFileSync(AUTH_FILE(), JSON.stringify({ salt, hash: hashPw(password, salt), rsalt, rhash: hashPw(recovery.replace(/[^A-Z0-9]/gi, '').toUpperCase(), rsalt), ...qx, at: new Date().toISOString() }));
 }
 function adminPassOK(pw) { const a = readAuth(); if (a && a.hash) return sameHash(hashPw(pw, a.salt), a.hash); return String(pw) === ADMIN_PIN; }
 const pwProblem = (p1, p2) => !/^[A-Za-z0-9]{4,}$/.test(String(p1 || '')) ? 'Use at least 4 letters or numbers (for example 1234, golf or ace7). No spaces or symbols.' : String(p1) !== String(p2) ? 'The two passwords don’t match — type the same password twice.' : '';
@@ -770,24 +776,40 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && url === '/api/session') { const t = bearer(req); return send(res, 200, { admin: sessions.has(t), playerId: playerSessions.get(t) || null }); }
 
     if (req.method === 'GET' && url === '/api/admin/status') return send(res, 200, { hasPassword: !!(readAuth() || {}).hash });
+    if (req.method === 'GET' && url === '/api/admin/question') { const a = readAuth() || {}; return send(res, 200, { question: Number.isInteger(a.q) && a.qhash ? SEC_QS[a.q] : null }); }
+    if (req.method === 'POST' && url === '/api/admin/check-answer') {
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
+      const rec = pinFails.get(ip) || { n: 0, until: 0 };
+      if (rec.until > t) return send(res, 429, { error: `Too many tries. Try again in ${Math.ceil((rec.until - t) / 60000)} minute(s).` });
+      const q = await bodyJson(req, 2000), a = readAuth() || {}, ans = normAns(q.answer);
+      const ok = (a.qhash && ans && sameHash(hashPw(ans, a.qsalt), a.qhash)) || (!!process.env.PADEL_ADMIN_PIN && String(q.answer || '').trim() === String(ADMIN_PIN));
+      if (!ok) { rec.n++; if (rec.n >= 5) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: 'That answer isn’t right. Check the spelling and try again.' }); }
+      pinFails.delete(ip);
+      const ticket = crypto.randomBytes(18).toString('hex'); resetTickets.set(ticket, t + 10 * 60000);
+      return send(res, 200, { ticket });
+    }
     if (req.method === 'POST' && (url === '/api/admin/create' || url === '/api/admin/recover' || url === '/api/admin/change-password')) {
       const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim(), t = Date.now();
       const rec = pinFails.get(ip) || { n: 0, until: 0 };
       if (rec.until > t) return send(res, 429, { error: `Too many tries. Try again in ${Math.ceil((rec.until - t) / 60000)} minute(s).` });
       const q = await bodyJson(req, 4000), a = readAuth();
       const bad = pwProblem(q.password, q.password2); if (bad) return send(res, 400, { error: bad });
-      if (url.endsWith('create') && a && a.hash) return send(res, 409, { error: 'An admin password already exists. Sign in, or tap “Forgot password?”.' });
+      if (url.endsWith('create') && a && a.hash) return send(res, 409, { error: 'An admin password already exists. Sign in, or tap “Forgot password? Reset it”.' });
+      const qi = Number(q.q), sec = url.endsWith('create') ? { q: qi, answer: q.answer } : null;
+      if (sec && (!Number.isInteger(qi) || qi < 0 || qi >= SEC_QS.length)) return send(res, 400, { error: 'Pick a security question.' });
+      if (sec && normAns(q.answer).length < 2) return send(res, 400, { error: 'Type the answer to your security question.' });
       if (url.endsWith('recover')) {
-        const code = String(q.code || '').replace(/[^A-Z0-9]/gi, '').toUpperCase();
-        const ok = (a && a.rhash && sameHash(hashPw(code, a.rsalt), a.rhash)) || (code && code === String(ADMIN_PIN).toUpperCase() && !!process.env.PADEL_ADMIN_PIN);
-        if (!ok) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: 'That recovery code isn’t right. Check it and try again.' }); }
+        const code = String(q.code || '').replace(/[^A-Z0-9]/gi, '').toUpperCase(), tk = String(q.ticket || ''), tkOk = !!tk && (resetTickets.get(tk) || 0) > t;
+        if (tkOk) resetTickets.delete(tk);
+        const ok = tkOk || (code && a && a.rhash && sameHash(hashPw(code, a.rsalt), a.rhash)) || (code && code === String(ADMIN_PIN).toUpperCase() && !!process.env.PADEL_ADMIN_PIN);
+        if (!ok) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: tk ? 'The reset took too long. Tap “Forgot password? Reset it” and answer again.' : 'That recovery code isn’t right. Check it and try again.' }); }
       }
       if (url.endsWith('change-password')) {
         if (!isAdmin(req)) return send(res, 401, { error: 'Admin access required' });
         if (!adminPassOK(q.current)) return send(res, 401, { error: 'Your current password isn’t right.' });
       }
       pinFails.delete(ip);
-      const recovery = newRecovery(); saveAuth(String(q.password), recovery);
+      const recovery = newRecovery(); saveAuth(String(q.password), recovery, sec);
       if (url.endsWith('create')) { const st = readState(); st.club = clubClean({ ...st.club, setupDone: false }); writeUpdated(st); }   // new admin → setup questions once
       sessions.clear(); const token = crypto.randomBytes(24).toString('hex'); sessions.add(token); saveSessions();   // everyone else is signed out
       return send(res, 200, { token, recovery });
@@ -797,7 +819,7 @@ const server = http.createServer(async (req, res) => {
       const rec = pinFails.get(ip) || { n: 0, until: 0 };
       if (rec.until > t) return send(res, 429, { error: `Too many wrong PINs. Try again in ${Math.ceil((rec.until - t) / 60000)} minute(s).` });
       const input = await bodyJson(req, 20000);
-      if (!adminPassOK(input.pin)) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: readAuth() ? 'Wrong password. Try again, or tap “Forgot password?”.' : 'Incorrect admin PIN' }); }
+      if (!adminPassOK(input.pin)) { rec.n++; if (rec.n >= 8) { rec.until = t + 15 * 60000; rec.n = 0; } pinFails.set(ip, rec); return send(res, 401, { error: readAuth() ? 'Wrong password. Try again, or tap “Forgot password? Reset it”.' : 'Incorrect admin PIN' }); }
       pinFails.delete(ip);
       const token = crypto.randomBytes(24).toString('hex');
       sessions.add(token); saveSessions();
